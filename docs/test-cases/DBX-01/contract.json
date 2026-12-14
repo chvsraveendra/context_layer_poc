@@ -1,0 +1,24 @@
+{
+  "story_id": "DBX-01",
+  "layer": "contract",
+  "test_cases": [
+    {
+      "id": "DBX-01-TC-11",
+      "title": "Published gold-delta-schema types equal the committed type map (research C-2)",
+      "type": "contract",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-01-FR-1",
+      "given": "docs/requirements/data.md section gold-delta-schema and the committed type map",
+      "when": "the published types field is parsed and compared with the map",
+      "then": "the published types cover every table and column in the map with identical types, and the 'to be fixed by DBX-01' placeholder is gone",
+      "objective": "Verify the DBX-02 consumer contract matches what deploy creates.",
+      "preconditions": ["Repo checkout; PYTHONPATH=src", "gold-delta-schema edit has landed"],
+      "test_data": {"doc": "docs/requirements/data.md", "section": "gold-delta-schema"},
+      "steps": ["Read the gold-delta-schema section and extract the types field", "Load the committed type map", "Compare tables, columns and types"],
+      "expected_results": ["Published types include rebate_* as DOUBLE, the 8 int measures as BIGINT, others STRING", "No column or table in one but not the other", "Text 'to be fixed by DBX-01' is absent"],
+      "tags": ["contract", "C-2", "gold-delta-schema"]
+    }
+  ]
+}

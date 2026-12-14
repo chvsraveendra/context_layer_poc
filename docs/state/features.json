@@ -1,0 +1,32 @@
+{
+  "DBX-01": {
+    "story": "validated",
+    "story_priority": "P1",
+    "research": "complete",
+    "research_verdict": "GO-WITH-CONDITIONS",
+    "prd": "complete",
+    "design": "n/a",
+    "gate": "APPROVE",
+    "plan": "complete",
+    "impl": null,
+    "validation": null,
+    "review": null,
+    "security": null,
+    "tracker_story": null,
+    "tracker_research": null,
+    "tracker_prd": null,
+    "tracker_plan": null,
+    "rtm_source_sha": "fe00a3ab7299",
+    "phase": "plan-implementation",
+    "last_updated": "2026-12-14T14:00:00Z"
+  },
+  "DBX-02": {
+    "story": "validated",
+    "story_priority": "P1",
+    "story_independent_test": true,
+    "needs_clarification_count": 0,
+    "rtm_source_sha": "fe00a3ab7299",
+    "phase": "story-validated",
+    "last_updated": "2026-12-14T10:27:53Z"
+  }
+}

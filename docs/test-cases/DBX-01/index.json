@@ -1,0 +1,60 @@
+{
+  "schema_version": 4,
+  "story_id": "DBX-01",
+  "counts": {
+    "total": 21,
+    "automatable": 11,
+    "manual": 10,
+    "by_type": {"integration": 17, "e2e": 0, "performance": 1, "security": 2, "contract": 1}
+  },
+  "files": {
+    "DBX-01-TC-01": "integration.json",
+    "DBX-01-TC-02": "integration.json",
+    "DBX-01-TC-03": "integration.json",
+    "DBX-01-TC-04": "integration.json",
+    "DBX-01-TC-05": "integration.json",
+    "DBX-01-TC-06": "integration.json",
+    "DBX-01-TC-07": "integration.json",
+    "DBX-01-TC-08": "integration.json",
+    "DBX-01-TC-09": "security.json",
+    "DBX-01-TC-10": "security.json",
+    "DBX-01-TC-11": "contract.json",
+    "DBX-01-TC-12": "manual.json",
+    "DBX-01-TC-13": "manual.json",
+    "DBX-01-TC-14": "manual.json",
+    "DBX-01-TC-15": "manual.json",
+    "DBX-01-TC-16": "manual.json",
+    "DBX-01-TC-17": "manual.json",
+    "DBX-01-TC-18": "manual.json",
+    "DBX-01-TC-19": "manual.json",
+    "DBX-01-TC-20": "manual.json",
+    "DBX-01-TC-21": "manual.json"
+  },
+  "coverage_audit": {
+    "acceptance_criteria": [
+      {"id": "DBX-01-AC-1", "covered_by": ["DBX-01-TC-12"]},
+      {"id": "DBX-01-AC-2", "covered_by": ["DBX-01-TC-13"]},
+      {"id": "DBX-01-AC-3", "covered_by": ["DBX-01-TC-01"]},
+      {"id": "DBX-01-AC-4", "covered_by": ["DBX-01-TC-02"]},
+      {"id": "DBX-01-AC-5", "covered_by": ["DBX-01-TC-03"]},
+      {"id": "DBX-01-AC-6", "covered_by": ["DBX-01-TC-14"]},
+      {"id": "DBX-01-AC-7", "covered_by": ["DBX-01-TC-15"]},
+      {"id": "DBX-01-AC-8", "covered_by": ["DBX-01-TC-07"]},
+      {"id": "DBX-01-AC-9", "covered_by": ["DBX-01-TC-08"]},
+      {"id": "DBX-01-AC-10", "covered_by": ["DBX-01-TC-09"]}
+    ],
+    "functional_requirements": [
+      {"id": "DBX-01-FR-1", "covered_by": ["DBX-01-TC-04", "DBX-01-TC-05", "DBX-01-TC-11"]},
+      {"id": "DBX-01-FR-2", "covered_by": ["DBX-01-TC-06"]},
+      {"id": "DBX-01-FR-3", "covered_by": ["DBX-01-TC-18", "DBX-01-TC-19"]},
+      {"id": "DBX-01-FR-4", "covered_by": ["DBX-01-TC-17"]},
+      {"id": "DBX-01-FR-5", "covered_by": ["DBX-01-TC-16"]}
+    ],
+    "non_functional_requirements": [
+      {"id": "DBX-01-NFR-performance", "covered_by": ["DBX-01-TC-20"]},
+      {"id": "DBX-01-NFR-security", "covered_by": ["DBX-01-TC-10"]},
+      {"id": "DBX-01-NFR-observability", "covered_by": ["DBX-01-TC-21"]}
+    ],
+    "uncovered": []
+  }
+}

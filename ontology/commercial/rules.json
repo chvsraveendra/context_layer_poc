@@ -1,0 +1,77 @@
+{
+  "source": "Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx:Integration Rules",
+  "rules": [
+    {
+      "id": "R01",
+      "area": "Cross-source",
+      "rule": "Do not sum NRx/TRx, paid claims, utilization units and eligible rebate units as though they were equivalent",
+      "rationale": "Different measurement units and coverage populations"
+    },
+    {
+      "id": "R02",
+      "area": "Identity",
+      "rule": "Use explicit source-to-master crosswalks for Product_ID, NDC, Plan_ID and HCP identifiers",
+      "rationale": "Synthetic IDs are shared for demo only"
+    },
+    {
+      "id": "R03",
+      "area": "Time",
+      "rule": "Align reporting month, lag, period definition and effective date before comparison",
+      "rationale": "Source reporting schedules differ"
+    },
+    {
+      "id": "R04",
+      "area": "Claims",
+      "rule": "Paid_Claims + Rejected_Claims = Submitted_Claims in this simplified sample",
+      "rationale": "Real feeds may include reversed/pending claims"
+    },
+    {
+      "id": "R05",
+      "area": "Rebate",
+      "rule": "Rebate amount = eligible units x illustrative rebate/unit in synthetic ESI sample",
+      "rationale": "Real contracts have exclusions, true-ups, guarantees"
+    },
+    {
+      "id": "R06",
+      "area": "Formulary",
+      "rule": "Coverage status and tier are plan/formulary/product/period specific",
+      "rationale": "Coverage does not mean regulatory approval"
+    },
+    {
+      "id": "R07",
+      "area": "Privacy",
+      "rule": "No real patient records or real NPI values included",
+      "rationale": "Contract, privacy and permitted-use restrictions apply"
+    },
+    {
+      "id": "R08",
+      "area": "Provenance",
+      "rule": "Retain source family, feed type, extract date, grain, and vendor methodology",
+      "rationale": "Do not present synthetic data as actual vendor data"
+    },
+    {
+      "id": "R09",
+      "area": "Causality",
+      "rule": "Promotion-Rx correlations do not establish promotional impact",
+      "rationale": "Causal inference requires suitable design"
+    },
+    {
+      "id": "R10",
+      "area": "Aggregation",
+      "rule": "Avoid joining fact tables directly at different grains",
+      "rationale": "Join via conformed dimensions and aggregate first"
+    },
+    {
+      "id": "R11",
+      "area": "Product",
+      "rule": "NDC-like identifiers in sample are fictional and not valid real product crosswalks",
+      "rationale": "Use licensed reference data for production"
+    },
+    {
+      "id": "R12",
+      "area": "Access",
+      "rule": "PBM, payer, plan and formulary are separate entities",
+      "rationale": "Contract and ownership structures vary"
+    }
+  ]
+}

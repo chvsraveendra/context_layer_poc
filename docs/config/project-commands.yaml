@@ -1,0 +1,17 @@
+# Only commands that exist in the repo are recorded. TODO = absent.
+# Run from repo root. Environment: `uv sync` (Python 3.12, see pyproject.toml).
+typecheck:           uv run mypy
+test:                uv run pytest
+test_unit:           uv run pytest tests/commercial
+test_integration:    TODO  # none
+test_e2e:            TODO  # none
+lint:                uv run ruff check .
+format:              uv run ruff format --check .
+build:               uv build
+
+typecheck_for_py:    uv run mypy
+format_for_py:       uv run ruff format
+
+preflight:
+  - uv run python -c "import openpyxl, context_layer"
+  - uv run python scripts/seed_commercial_ontology.py --help

@@ -1,0 +1,51 @@
+{
+  "story": "validated",
+  "story_priority": "P1",
+  "research": "complete",
+  "research_verdict": "GO-WITH-CONDITIONS",
+  "prd": "complete",
+  "design": "n/a",
+  "gate": "APPROVE",
+  "plan": "complete",
+  "impl": null,
+  "validation": null,
+  "review": null,
+  "security": null,
+  "tracker_story": null,
+  "tracker_research": null,
+  "tracker_prd": null,
+  "tracker_plan": null,
+  "rtm_source_sha": "fe00a3ab7299",
+  "phase": "plan-implementation",
+  "last_updated": "2026-12-14T14:00:00Z",
+  "story_independent_test": true,
+  "needs_clarification_count": 0,
+  "design_artifact": "docs/features/DBX-01/DESIGN.md",
+  "design_provider": "none",
+  "design_iteration": 0,
+  "decisions": {
+    "file": "docs/features/DBX-01/DECISIONS.md"
+  },
+  "clarifications": [],
+  "agent_flags": [],
+  "pending_carry_forward": [],
+  "fixes": [],
+  "activity_log": [
+    {
+      "command": "plan-requirements",
+      "description": "PRD drafted (Phase 1); design n/a",
+      "timestamp": "2026-12-14T12:00:00Z",
+      "result": "PASS",
+      "agent": "product-spec-agent",
+      "phase_transition": "plan-requirements"
+    }
+  ],
+  "tasks": {
+    "file": "docs/features/DBX-01/tasks.json"
+  },
+  "data_design": {
+    "file": "docs/features/DBX-01/DATA-DESIGN.md"
+  },
+  "plan_validation": "PASS",
+  "plan_validation_rounds": 1
+}

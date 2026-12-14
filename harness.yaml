@@ -1,0 +1,30 @@
+apiVersion: harness.dev/v1
+kind: Harness
+template_version: 0.1.0
+project:
+  name: context-layer
+  description: "Build context-layer using harness leveraging Databricks Genie Onotology given a data model along with synthesized data."
+stacks:
+  - id: databricks
+    framework: databricks
+    version: '19'
+    paths:
+      - /Volumes/pharma/commercial/docs
+  - id: python
+    framework: python
+    version: '3.12'
+    paths:
+      - '**'
+integrations:
+  doc_tracker: local
+  issue_tracker: github
+  design: none
+  vcs: github
+  ci: github-actions
+governance:
+  profile:
+    - standard
+permissions:
+  allow_extra: []
+targets:
+  - claude-code

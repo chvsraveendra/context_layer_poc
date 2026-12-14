@@ -1,0 +1,61 @@
+{
+  "source": "Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx:QA Checks",
+  "checks": [
+    {
+      "id": "Q01",
+      "dataset": "IQVIA Rx Sample",
+      "test": "TRx_Est >= NRx_Est",
+      "scope": "All records",
+      "expected": "Pass by construction"
+    },
+    {
+      "id": "Q02",
+      "dataset": "Optum Claims Sample",
+      "test": "Paid_Claims + Rejected_Claims = Submitted_Claims",
+      "scope": "All records",
+      "expected": "Pass by construction"
+    },
+    {
+      "id": "Q03",
+      "dataset": "Optum Claims Sample",
+      "test": "0 <= Paid_Rate <= 1",
+      "scope": "All records",
+      "expected": "Pass by construction"
+    },
+    {
+      "id": "Q04",
+      "dataset": "ESI Ascent Sample",
+      "test": "Illustrative_Rebate_USD = Eligible_Units x Rebate_Per_Unit_USD",
+      "scope": "All records",
+      "expected": "Pass by construction"
+    },
+    {
+      "id": "Q05",
+      "dataset": "All feeds",
+      "test": "Product_ID exists in Product Master",
+      "scope": "All records",
+      "expected": "Pass by construction"
+    },
+    {
+      "id": "Q06",
+      "dataset": "ESI, Optum, Caremark",
+      "test": "Plan_ID exists in Plan Master",
+      "scope": "All records",
+      "expected": "Pass by construction"
+    },
+    {
+      "id": "Q07",
+      "dataset": "Caremark Sample",
+      "test": "Formulary tier 1-4",
+      "scope": "All records",
+      "expected": "Pass by construction"
+    },
+    {
+      "id": "Q08",
+      "dataset": "All feeds",
+      "test": "No real patient identifiers",
+      "scope": "All records",
+      "expected": "Synthetic aggregated records"
+    }
+  ]
+}

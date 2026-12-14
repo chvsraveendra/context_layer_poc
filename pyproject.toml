@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "context-layer"
+version = "0.1.0"
+description = "Databricks Genie context layer for the Commercial pharma domain (synthetic data)."
+readme = "README.md"
+# Databricks Runtime 3.12 is the target; keep the local interpreter on the same minor version.
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "openpyxl>=3.1,<4",
+]
+
+[project.scripts]
+context-layer-build = "context_layer.commercial.build:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "types-openpyxl>=3.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/context_layer"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+files = ["src", "scripts", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

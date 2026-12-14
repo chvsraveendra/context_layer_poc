@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "seeded": [
+    "databricks",
+    "python"
+  ],
+  "seeded_files": [
+    "databricks/api-surface.md",
+    "python/api-surface.md"
+  ],
+  "specs": [
+    {
+      "file": "databricks/verified-facts.md",
+      "description": "databricks: deep-scan approved facts, each citing the file that proves it.",
+      "stacks": [
+        "databricks"
+      ]
+    },
+    {
+      "file": "databricks/project-structure.md",
+      "description": "databricks: source-tree layout, module boundaries, entry points — read before adding files.",
+      "stacks": [
+        "databricks"
+      ]
+    },
+    {
+      "file": "databricks/architecture.md",
+      "description": "databricks: allowed import directions and forbidden cross-layer calls.",
+      "stacks": [
+        "databricks"
+      ]
+    },
+    {
+      "file": "databricks/conventions.md",
+      "description": "databricks: idioms, error handling, anti-patterns, BAD/GOOD examples, stack-specific sections.",
+      "stacks": [
+        "databricks"
+      ]
+    },
+    {
+      "file": "databricks/api-surface.md",
+      "description": "databricks: endpoints, commands and events this stack already exposes — check before adding one.",
+      "stacks": [
+        "databricks"
+      ]
+    },
+    {
+      "file": "databricks/commercial/ontology.md",
+      "description": "databricks Commercial domain: entities, facts, grains, ontology triples and open mapping gaps for the Genie context agent.",
+      "stacks": [
+        "databricks"
+      ]
+    },
+    {
+      "file": "databricks/commercial/business-rules.md",
+      "description": "databricks Commercial domain: integration rules R01-R12, QA checks Q01-Q08 and the business questions the agent must answer.",
+      "stacks": [
+        "databricks"
+      ]
+    },
+    {
+      "file": "databricks/commercial/glossary.md",
+      "description": "databricks Commercial domain: glossary of measures, identifiers and their basis or caution, for Genie synonyms and comments.",
+      "stacks": [
+        "databricks"
+      ]
+    },
+    {
+      "file": "python/verified-facts.md",
+      "description": "python: deep-scan approved facts, each citing the file that proves it.",
+      "stacks": [
+        "python"
+      ]
+    },
+    {
+      "file": "python/project-structure.md",
+      "description": "python: source-tree layout, module boundaries, entry points — read before adding files.",
+      "stacks": [
+        "python"
+      ]
+    },
+    {
+      "file": "python/architecture.md",
+      "description": "python: allowed import directions and forbidden cross-layer calls.",
+      "stacks": [
+        "python"
+      ]
+    },
+    {
+      "file": "python/conventions.md",
+      "description": "python: idioms, error handling, anti-patterns, BAD/GOOD examples, stack-specific sections.",
+      "stacks": [
+        "python"
+      ]
+    },
+    {
+      "file": "python/api-surface.md",
+      "description": "python: endpoints, commands and events this stack already exposes — check before adding one.",
+      "stacks": [
+        "python"
+      ]
+    },
+    {
+      "file": "python/dev-workflow.md",
+      "description": "python: notebook-first development of scripts, skill helpers, Python hooks and MCP servers; promotion rules, hook and MCP conventions.",
+      "stacks": [
+        "python"
+      ]
+    }
+  ]
+}

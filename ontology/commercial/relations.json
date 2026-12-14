@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "domain": "commercial",
+  "relations": [
+    {"subject": "PrescriptionEstimate", "predicate": "measuresProduct", "object": "Product"},
+    {"subject": "PrescriptionEstimate", "predicate": "attributedToSyntheticHCP", "object": "HCP"},
+    {"subject": "PrescriptionEstimate", "predicate": "inTerritory", "object": "Territory"},
+    {"subject": "RebateSettlement", "predicate": "referencesProduct", "object": "Product"},
+    {"subject": "RebateSettlement", "predicate": "underContract", "object": "PBMContract"},
+    {"subject": "RebateSettlement", "predicate": "forPlan", "object": "Plan"},
+    {"subject": "ClaimsAggregate", "predicate": "forPlan", "object": "Plan"},
+    {"subject": "ClaimsAggregate", "predicate": "measuresProduct", "object": "Product"},
+    {"subject": "FormularyCoverage", "predicate": "coversProduct", "object": "Product"},
+    {"subject": "FormularyCoverage", "predicate": "forPlan", "object": "Plan"},
+    {"subject": "FormularyCoverage", "predicate": "inFormulary", "object": "Formulary"},
+    {"subject": "AllFacts", "predicate": "reportedForMonth", "object": "ReportingPeriod"},
+    {"subject": "UtilizationAgg", "predicate": "forPlan", "object": "Plan"},
+    {"subject": "UtilizationAgg", "predicate": "measuresProduct", "object": "Product"}
+  ]
+}
