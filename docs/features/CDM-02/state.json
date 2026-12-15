@@ -1,0 +1,116 @@
+{
+  "story": "validated",
+  "story_priority": "P1",
+  "research": "complete",
+  "research_verdict": "GO-WITH-CONDITIONS",
+  "prd": "complete",
+  "design": "n/a",
+  "gate": "APPROVE",
+  "plan": "complete",
+  "impl": null,
+  "validation": "partial",
+  "review": "PASS",
+  "security": null,
+  "tracker_story": null,
+  "tracker_research": null,
+  "tracker_prd": null,
+  "tracker_plan": null,
+  "rtm_source_sha": "2840f7205127",
+  "phase": "review",
+  "last_updated": "2026-12-15T12:30:00Z",
+  "story_independent_test": true,
+  "needs_clarification_count": 0,
+  "design_artifact": null,
+  "design_provider": "none",
+  "tasks": {
+    "file": "docs/features/CDM-02/tasks.json"
+  },
+  "decisions": {
+    "file": "docs/features/CDM-02/DECISIONS.md"
+  },
+  "data_design": {
+    "file": "docs/features/CDM-02/DATA-DESIGN.md"
+  },
+  "plan_validation": "PASS",
+  "plan_validation_rounds": 1,
+  "impl_evidence": {
+    "session_ended_at": "2026-12-15T12:09:56+00:00",
+    "rounds": 1,
+    "checks": {
+      "typecheck": {
+        "status": "PASS",
+        "source": "project-commands.yaml typecheck:",
+        "command": "uv run mypy",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-02/evidence/typecheck.log",
+        "flag_id": null,
+        "ran_at": "2026-12-15T12:09:56+00:00"
+      },
+      "unit_tests": {
+        "status": "PASS",
+        "source": "project-commands.yaml test_unit:",
+        "command": "uv run pytest tests/commercial -q",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-02/evidence/unit-tests.log",
+        "flag_id": null,
+        "ran_at": "2026-12-15T12:09:56+00:00"
+      },
+      "lint": {
+        "status": "PASS",
+        "source": "project-commands.yaml lint:",
+        "command": "uv run ruff check .",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-02/evidence/lint.log",
+        "flag_id": null,
+        "ran_at": "2026-12-15T12:09:56+00:00"
+      },
+      "runtime": {
+        "status": "PASS",
+        "source": "stack-smoke.md Run:",
+        "command": null,
+        "exit_code": null,
+        "evidence_path": null,
+        "flag_id": null,
+        "ran_at": "2026-12-15T12:09:56+00:00",
+        "stacks": [
+          {
+            "stack": "domain-cli",
+            "status": "PASS",
+            "command": "uv run context-layer-domain --help",
+            "exit_code": 0,
+            "evidence_path": "docs/features/CDM-02/evidence/runtime-domain-cli.log",
+            "boot_log_scan": "clean"
+          },
+          {
+            "stack": "domain-import",
+            "status": "PASS",
+            "command": "uv run python -c \"import context_layer.commercial.domain\"",
+            "exit_code": 0,
+            "evidence_path": "docs/features/CDM-02/evidence/runtime-domain-import.log",
+            "boot_log_scan": "clean"
+          }
+        ]
+      },
+      "compile": {
+        "status": "PASS",
+        "source": "project-commands.yaml build: (scoped: compileall)",
+        "command": "uv run python -m compileall -q src/context_layer/commercial",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-02/evidence/compile.log",
+        "flag_id": null,
+        "ran_at": "2026-12-15T12:09:56+00:00"
+      },
+      "design_check": {
+        "status": "N/A",
+        "source": "project-commands.yaml design_check:",
+        "command": null,
+        "exit_code": null,
+        "evidence_path": null,
+        "flag_id": "AF-01",
+        "ran_at": null
+      }
+    }
+  },
+  "validation_summary": "2026-12-15 P=35/35 automatable (5 manual pending) in 1 round",
+  "review_report": "docs/features/CDM-02/REVIEW.md"
+}

@@ -55,12 +55,14 @@ note: "synthetic_ndc is on commercial_product, commercial_claims_fact and commer
 ```yaml
 produced_by: CDM-02
 consumed_by: [CDM-03]
-shape:   # sketch; CDM-02 fills at plan time
+shape:
   domain: "Commercial"
-  scope: "schema pharma.commercial and its 12 gold tables carry tag domain=Commercial"
-  definition_file: "versioned domain definition (name, description, member tables, owner); path set by CDM-02"
-  page_registration: "business pages register to the domain by domain name"
-  tag: "UC tag domain=Commercial on schema pharma.commercial and each of the 12 gold tables (user-resolved; not a catalog, not a Genie space)"
+  tag: "UC tag domain=Commercial on schema pharma.commercial and each of the 12 gold tables (13 objects); not a catalog, not a Genie space"
+  definition_file: "domains/commercial.json"   # equals domain.DEFINITION_PATH; outside ontology/commercial/ (CDM-02 AC 9)
+  definition_fields: "name (Commercial), description, owner (Oleg Zabolotsky; governance metadata only), member_tables (exactly deploy.table_names(ontology), 12 names)"
+  command: "context-layer-domain; exit 0 ok, 1 config, 3 statement/denied/conflict/read-back, 4 warehouse start-up"
+  idempotent: "rerun leaves tags identical; rerun after DROP or CREATE OR REPLACE of a gold table"
+  page_registration: "business pages register to the domain by domain name (CDM-03)"
 ```
 
 ### business-page

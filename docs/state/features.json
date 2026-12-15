@@ -197,11 +197,23 @@
   "CDM-02": {
     "story": "validated",
     "story_priority": "P1",
-    "story_independent_test": true,
-    "needs_clarification_count": 0,
     "rtm_source_sha": "2840f7205127",
-    "phase": "story-validated",
-    "last_updated": "2026-12-15T06:45:38Z"
+    "research": "complete",
+    "research_verdict": "GO-WITH-CONDITIONS",
+    "tracker_story": null,
+    "tracker_research": null,
+    "prd": "complete",
+    "design": "n/a",
+    "phase": "review",
+    "last_updated": "2026-12-15T12:30:00Z",
+    "gate": "APPROVE",
+    "plan": "complete",
+    "plan_validation": "PASS",
+    "plan_validation_rounds": 1,
+    "validation": "partial",
+    "validation_summary": "2026-12-15 P=35/35 automatable (5 manual pending) in 1 round",
+    "review": "PASS",
+    "review_report": "docs/features/CDM-02/REVIEW.md"
   },
   "CDM-03": {
     "story": "validated",

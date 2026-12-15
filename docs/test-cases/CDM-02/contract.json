@@ -1,0 +1,295 @@
+{
+  "story_id": "CDM-02",
+  "layer": "contract",
+  "test_cases": [
+    {
+      "id": "CDM-02-TC-31",
+      "title": "domains/commercial.json has exactly name, description, owner, member_tables and is git-tracked",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-2",
+      "given": "the definition file in the repo",
+      "when": "it is parsed",
+      "then": "keys are exactly name, description, owner, member_tables with name=Commercial, owner=Oleg Zabolotsky, 12 members, and the file is tracked by git",
+      "objective": "Pin the commercial-domain definition shape (C-6).",
+      "preconditions": [
+        "Repo checkout with domains/commercial.json"
+      ],
+      "test_data": {
+        "path": "domains/commercial.json",
+        "expected_name": "Commercial",
+        "expected_owner": "Oleg Zabolotsky",
+        "expected_member_count": 12
+      },
+      "steps": [
+        "json.load the file",
+        "Compare key set",
+        "Check types",
+        "Run git ls-files for the path"
+      ],
+      "expected_results": [
+        "Key set equals {name, description, owner, member_tables}",
+        "name == 'Commercial'",
+        "owner == 'Oleg Zabolotsky' and is a non-empty string",
+        "description is a non-empty string",
+        "member_tables is a list of 12 unique strings",
+        "git ls-files lists the file"
+      ],
+      "tags": [
+        "definition",
+        "C-6"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_contract.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-32",
+      "title": "data.md commercial-domain definition_file path equals the module constant",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-2",
+      "given": "docs/requirements/data.md contract commercial-domain",
+      "when": "its definition_file and field list are read",
+      "then": "path equals the domain.py constant (domains/commercial.json) and fields match the file",
+      "objective": "Keep the downstream CDM-03 contract in sync (C-5).",
+      "preconditions": [
+        "data.md updated by the documentation task"
+      ],
+      "test_data": {
+        "contract": "commercial-domain",
+        "expected_path": "domains/commercial.json"
+      },
+      "steps": [
+        "Parse commercial-domain section of data.md",
+        "Import the path constant from domain.py",
+        "Compare path and field names"
+      ],
+      "expected_results": [
+        "definition_file equals the module constant",
+        "Documented fields equal name, description, owner, member_tables"
+      ],
+      "tags": [
+        "contract",
+        "C-5",
+        "docs"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_contract.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-33",
+      "title": "Ontology JSON, gold_types.py, deploy.py and load.py public surface unchanged",
+      "type": "contract",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-9",
+      "given": "the feature branch diff against main",
+      "when": "the diff is inspected",
+      "then": "ontology/commercial/*.json and gold_types.py have no diff; deploy.py and load.py keep their public signatures",
+      "objective": "Verify no out-of-scope change and no signature break for CDM-01 and DBX-02 importers.",
+      "preconditions": [
+        "Git history with main available"
+      ],
+      "test_data": {
+        "unchanged_paths": [
+          "ontology/commercial/*.json",
+          "src/context_layer/commercial/gold_types.py"
+        ],
+        "signature_modules": [
+          "deploy.py",
+          "load.py"
+        ]
+      },
+      "steps": [
+        "git diff --name-only main... filtered to the unchanged paths",
+        "Compare inspect.signature of public functions in deploy and load with main",
+        "Run the existing test suite"
+      ],
+      "expected_results": [
+        "Empty diff for ontology JSON and gold_types.py",
+        "No signature change in deploy.py or load.py",
+        "Existing tests pass"
+      ],
+      "tags": [
+        "no-change",
+        "regression"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_contract.py",
+        "note": "2 of 4 tests skip (no local main); signature test passes"
+      }
+    },
+    {
+      "id": "CDM-02-TC-34",
+      "title": "domain.py exposes main(argv)->int, EXIT_* constants, and context-layer-domain script",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-02-FR-5",
+      "given": "the new module and pyproject.toml",
+      "when": "they are inspected",
+      "then": "main(argv)->int exists, EXIT codes equal deploy.py values, script entry points to domain:main, seam types are imported not copied",
+      "objective": "Pin the CLI interface and reuse of the existing seams.",
+      "preconditions": [
+        "uv environment synced"
+      ],
+      "test_data": {
+        "script": "context-layer-domain",
+        "exit_codes": {
+          "config": 1,
+          "statement": 3,
+          "startup": 4
+        }
+      },
+      "steps": [
+        "Import context_layer.commercial.domain",
+        "Compare EXIT_* with deploy",
+        "Read [project.scripts] in pyproject.toml",
+        "Check domain.__dict__ for Warehouse, with_retry, validate_identifier, table_names identity with originals"
+      ],
+      "expected_results": [
+        "main annotated -> int",
+        "EXIT_* values match deploy.py, no new codes",
+        "context-layer-domain maps to context_layer.commercial.domain:main",
+        "Reused symbols are the same objects as in deploy/load"
+      ],
+      "tags": [
+        "cli",
+        "reuse"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_contract.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-35",
+      "title": "README documents flags, env vars, privileges, definition path, exit codes and rerun rule",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-02-FR-6",
+      "given": "README.md",
+      "when": "the domain command section is read",
+      "then": "it states rerun after DROP or CREATE OR REPLACE (and OPTIMIZE/overwrite if the spike shows tags lost), plus privileges APPLY TAG and USE SCHEMA",
+      "objective": "Pin the operational rerun rule and required documentation.",
+      "preconditions": [
+        "README updated"
+      ],
+      "test_data": {
+        "required_phrases": [
+          "DROP",
+          "CREATE OR REPLACE",
+          "APPLY TAG",
+          "USE SCHEMA",
+          "domains/commercial.json",
+          "context-layer-domain"
+        ]
+      },
+      "steps": [
+        "Extract the domain section of README.md",
+        "Assert each required phrase is present"
+      ],
+      "expected_results": [
+        "All required phrases present",
+        "Exit codes 0, 1, 3, 4 listed",
+        "Rerun rule mentions OPTIMIZE/overwrite iff SPIKE.md records tag loss there"
+      ],
+      "tags": [
+        "docs",
+        "rerun-rule"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_contract.py"
+      }
+    }
+  ]
+}

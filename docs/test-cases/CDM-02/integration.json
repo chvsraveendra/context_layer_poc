@@ -1,0 +1,1248 @@
+{
+  "story_id": "CDM-02",
+  "layer": "integration",
+  "test_cases": [
+    {
+      "id": "CDM-02-TC-01",
+      "title": "Command tags schema and all 12 gold tables with domain=Commercial",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-1",
+      "given": "schema pharma.commercial and 12 gold tables exist (in-memory fake Warehouse seeded from real ontology config and real domains/commercial.json)",
+      "when": "domain command main([]) runs",
+      "then": "13 objects (schema + 12 tables) carry domain=Commercial and exit code is 0",
+      "objective": "Verify the happy path tags every in-scope object and exits 0.",
+      "preconditions": [
+        "Real ontology/commercial/*.json and domains/commercial.json on disk",
+        "Fake Warehouse seam holds pharma.commercial with 12 tables from deploy.table_names(ontology), no existing tags",
+        "Fake identity holds APPLY TAG and USE SCHEMA",
+        "Credentials via <DATABRICKS_PROFILE> env placeholder"
+      ],
+      "test_data": {
+        "argv": [],
+        "catalog": "pharma",
+        "schema": "commercial",
+        "expected_object_count": 13
+      },
+      "steps": [
+        "Call domain.main([])",
+        "Read the fake warehouse tag store for the schema and each of the 12 tables"
+      ],
+      "expected_results": [
+        "Return value is 0",
+        "Schema pharma.commercial has domain=Commercial",
+        "Each of the 12 tables has domain=Commercial",
+        "Exactly 13 objects carry a domain tag"
+      ],
+      "tags": [
+        "happy-path",
+        "tagging"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-02",
+      "title": "Tag statements: one per object, schema first, SET TAGS form, definition order",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-FR-2",
+      "given": "a clean fake workspace and a valid definition file",
+      "when": "the command applies tags",
+      "then": "13 write statements are issued: ALTER SCHEMA first, then ALTER TABLE per member in definition order, each SET TAGS ('domain' = 'Commercial')",
+      "objective": "Verify statement count, order and form against the spike-verified syntax.",
+      "preconditions": [
+        "Fake Warehouse records every statement in order",
+        "Definition file member_tables order known"
+      ],
+      "test_data": {
+        "expected_tag_statements": 13,
+        "expected_tag_clause": "SET TAGS ('domain' = 'Commercial')"
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Filter recorded statements to those containing SET TAGS"
+      ],
+      "expected_results": [
+        "Exactly 13 SET TAGS statements",
+        "First is ALTER SCHEMA pharma.commercial",
+        "Remaining 12 are ALTER TABLE in definition-file order",
+        "Every statement contains the exact tag clause with value from definition name",
+        "Identifiers appear as validated names"
+      ],
+      "tags": [
+        "statement-shape",
+        "ordering"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-03",
+      "title": "Report lists tagged objects and exits 0 only when 13 of 13 read back as Commercial",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-3",
+      "given": "definition file and a fully tagged fake workspace",
+      "when": "the command finishes",
+      "then": "the report lists the tagged objects, summary says tagged 13 of 13, exit 0",
+      "objective": "Verify the read-back gate output and success exit.",
+      "preconditions": [
+        "Fake workspace with clean state"
+      ],
+      "test_data": {
+        "expected_summary": "tagged 13 of 13"
+      },
+      "steps": [
+        "Run domain.main([]) capturing stdout and logs",
+        "Inspect the report"
+      ],
+      "expected_results": [
+        "Report names schema and all 12 tables as tagged",
+        "Summary line equals 'tagged 13 of 13'",
+        "Exit code 0"
+      ],
+      "tags": [
+        "read-back",
+        "happy-path"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-04",
+      "title": "Read-back finds a member table lacking the tag, exit 3 and table named",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-3",
+      "given": "a fake workspace where one table's tag write is silently dropped",
+      "when": "the command reaches the read-back gate",
+      "then": "it exits 3 and the report names the table missing the tag",
+      "objective": "Verify the read-back, not the write result, is the exit gate.",
+      "preconditions": [
+        "Fake Warehouse accepts the ALTER TABLE for the 4th member but does not store the tag"
+      ],
+      "test_data": {
+        "dropped_table_index": 3
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Capture exit code and report"
+      ],
+      "expected_results": [
+        "Exit code 3",
+        "Report names the missing-tag table",
+        "Summary shows tagged 12 of 13"
+      ],
+      "tags": [
+        "read-back",
+        "negative"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-05",
+      "title": "Read-back uses exactly one schema_tags and one table_tags query after the last write",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-02-FR-4",
+      "given": "a clean fake workspace",
+      "when": "the command runs",
+      "then": "2 information_schema queries (schema_tags, table_tags) occur after the final SET TAGS statement",
+      "objective": "Verify read-back query shape and position.",
+      "preconditions": [
+        "Fake Warehouse records statements with sequence numbers"
+      ],
+      "test_data": {
+        "expected_readback_queries": 2
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Locate statements referencing information_schema.schema_tags and information_schema.table_tags",
+        "Compare their sequence to the last SET TAGS"
+      ],
+      "expected_results": [
+        "Exactly one schema_tags query and one table_tags query in the read-back phase",
+        "Both sequenced after the last SET TAGS statement"
+      ],
+      "tags": [
+        "read-back",
+        "boundary"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-06",
+      "title": "Second run leaves tags identical, no duplicate, exit 0",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-4",
+      "given": "tags already applied by a first run",
+      "when": "the command runs a second time",
+      "then": "tag state is identical, still one domain tag per object, exit 0",
+      "objective": "Verify idempotent rerun.",
+      "preconditions": [
+        "Fake workspace already tagged by a successful first run",
+        "Snapshot of tag store taken"
+      ],
+      "test_data": {
+        "runs": 2
+      },
+      "steps": [
+        "Run domain.main([]) twice",
+        "Compare tag store snapshot after run 1 and run 2",
+        "Count domain tags per object"
+      ],
+      "expected_results": [
+        "Second exit code 0",
+        "Tag stores equal",
+        "Each object has exactly one domain tag",
+        "Summary reports tagged 13 of 13"
+      ],
+      "tags": [
+        "idempotent",
+        "rerun"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-07",
+      "title": "Conflicting domain tag on a table is detected pre-flight, exit 3, nothing written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-4",
+      "given": "one member table already tagged domain=Finance",
+      "when": "the command runs",
+      "then": "pre-flight exits 3 naming the table and existing value, with zero write statements",
+      "objective": "Verify conflict is reported, never silently overwritten (C-4).",
+      "preconditions": [
+        "Fake workspace; table fact_rx_estimate-style member #5 pre-tagged domain=Finance"
+      ],
+      "test_data": {
+        "existing_value": "Finance",
+        "conflicting_object": "member table 5"
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Capture exit code, report and recorded statements"
+      ],
+      "expected_results": [
+        "Exit code 3",
+        "Report names the object and existing value Finance",
+        "Zero SET TAGS statements recorded",
+        "Pre-existing tag still Finance",
+        "No override flag exists in argparse help"
+      ],
+      "tags": [
+        "conflict",
+        "fail-closed",
+        "C-4"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-08",
+      "title": "Conflicting domain tag on the schema is detected pre-flight, exit 3, nothing written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-4",
+      "given": "schema pharma.commercial already tagged domain=Finance",
+      "when": "the command runs",
+      "then": "exit 3, schema named with existing value, zero writes",
+      "objective": "Verify conflict check covers the schema object, not only tables.",
+      "preconditions": [
+        "Fake workspace; schema pre-tagged domain=Finance; tables untagged"
+      ],
+      "test_data": {
+        "existing_value": "Finance"
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Inspect exit, report, statements"
+      ],
+      "expected_results": [
+        "Exit code 3",
+        "Report names pharma.commercial and Finance",
+        "No write statement issued, so no table was tagged"
+      ],
+      "tags": [
+        "conflict",
+        "fail-closed"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-09",
+      "title": "Member table missing from schema exits 3 with nothing written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-FR-3",
+      "given": "one of the 12 member tables does not exist in the schema",
+      "when": "the command runs",
+      "then": "exit 3, missing table named, zero tag writes",
+      "objective": "Verify fail-closed on a missing member table.",
+      "preconditions": [
+        "Fake workspace holding 11 of 12 tables"
+      ],
+      "test_data": {
+        "missing_table_index": 11
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Inspect exit, report, statements"
+      ],
+      "expected_results": [
+        "Exit code 3",
+        "Report names the missing table",
+        "Zero SET TAGS statements",
+        "Tag store unchanged"
+      ],
+      "tags": [
+        "fail-closed",
+        "missing-table"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-10",
+      "title": "Identity lacking APPLY TAG fails pre-flight: exit 3, zero tag statements",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-FR-3",
+      "given": "an identity without APPLY TAG on the objects",
+      "when": "the command runs",
+      "then": "denial maps to PermanentError, exit 3, no tag written",
+      "objective": "Verify privilege denial fails closed (C-2, offline half).",
+      "preconditions": [
+        "Fake Warehouse raises a permission-denied error for the APPLY TAG probe"
+      ],
+      "test_data": {
+        "denied_privilege": "APPLY TAG"
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Inspect exit, report, statements"
+      ],
+      "expected_results": [
+        "Exit code 3",
+        "Report names the object and reason 'APPLY TAG denied'",
+        "Zero SET TAGS statements",
+        "Denial not retried as transient"
+      ],
+      "tags": [
+        "fail-closed",
+        "privilege",
+        "C-2"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-11",
+      "title": "Identity lacking USE SCHEMA fails pre-flight: exit 3, zero tag statements",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-FR-3",
+      "given": "an identity without USE SCHEMA on pharma.commercial",
+      "when": "the command runs",
+      "then": "exit 3 with nothing written",
+      "objective": "Verify the second required privilege is also checked.",
+      "preconditions": [
+        "Fake Warehouse denies USE SCHEMA probe; grants APPLY TAG"
+      ],
+      "test_data": {
+        "denied_privilege": "USE SCHEMA"
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Inspect exit, report, statements"
+      ],
+      "expected_results": [
+        "Exit code 3",
+        "Report names USE SCHEMA denial",
+        "Zero SET TAGS statements"
+      ],
+      "tags": [
+        "fail-closed",
+        "privilege"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-12",
+      "title": "No overrides targets pharma.commercial",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-5",
+      "given": "no catalog/schema flag or env var set",
+      "when": "the command runs",
+      "then": "every statement targets pharma.commercial",
+      "objective": "Verify default target.",
+      "preconditions": [
+        "Catalog/schema env vars unset",
+        "Fake workspace has pharma.commercial"
+      ],
+      "test_data": {
+        "argv": []
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Inspect target in recorded statements"
+      ],
+      "expected_results": [
+        "Schema statement targets pharma.commercial",
+        "All table statements start with pharma.commercial."
+      ],
+      "tags": [
+        "target",
+        "default"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-13",
+      "title": "CLI flag then env var override the target in that precedence",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-5",
+      "given": "env var sets catalog/schema to env_cat.env_sch and a CLI flag sets flag_cat.flag_sch",
+      "when": "the command runs with flag, then with env only",
+      "then": "flag wins when both set; env used when no flag; default when neither",
+      "objective": "Verify override precedence flag > env > default.",
+      "preconditions": [
+        "Fake workspaces exist for flag_cat.flag_sch and env_cat.env_sch"
+      ],
+      "test_data": {
+        "flag_target": "flag_cat.flag_sch",
+        "env_target": "env_cat.env_sch",
+        "flag_names": "--catalog/--schema as defined by domain.py"
+      },
+      "steps": [
+        "Run with env and flag both set",
+        "Run with env only",
+        "Record target of each run's statements"
+      ],
+      "expected_results": [
+        "Run 1 targets flag_cat.flag_sch",
+        "Run 2 targets env_cat.env_sch",
+        "Neither run touches pharma.commercial"
+      ],
+      "tags": [
+        "target",
+        "override"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-14",
+      "title": "Member tables derive from ontology gold_table, not a hardcoded list",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-6",
+      "given": "real ontology config with 12 non-null gold_table entities",
+      "when": "the command resolves members",
+      "then": "the tagged tables equal deploy.table_names(ontology) and match the definition file",
+      "objective": "Verify derivation from ontology and agreement with the definition file.",
+      "preconditions": [
+        "Real ontology/commercial/*.json",
+        "Real domains/commercial.json"
+      ],
+      "test_data": {
+        "expected_member_count": 12
+      },
+      "steps": [
+        "Compute deploy.table_names(ontology)",
+        "Run domain.main([])",
+        "Collect tables tagged"
+      ],
+      "expected_results": [
+        "Tagged table set equals the ontology-derived set",
+        "Set equals definition member_tables",
+        "Count is 12",
+        "No gold table name literal in domain.py"
+      ],
+      "tags": [
+        "ontology",
+        "derivation"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-15",
+      "title": "Definition member_tables differing from ontology exits 1 naming extra and missing",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-FR-1",
+      "given": "a temp definition file with one table removed and one fake table added",
+      "when": "the command loads it",
+      "then": "exit 1 naming extra and missing, no SQL issued",
+      "objective": "Verify the member match rule.",
+      "preconditions": [
+        "Temp copy of definition file passed via the definition-path mechanism of domain.py"
+      ],
+      "test_data": {
+        "removed_table": "<first member>",
+        "added_table": "extra_fake_table"
+      },
+      "steps": [
+        "Edit temp definition",
+        "Run domain.main with it",
+        "Inspect exit, report, statements"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Report lists extra_fake_table as extra and removed table as missing",
+        "Zero SQL statements"
+      ],
+      "tags": [
+        "definition",
+        "validation"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-16",
+      "title": "Unknown or missing definition field exits 1 before any SQL",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-FR-1",
+      "given": "definition variants: extra field 'team', missing 'owner', non-JSON file",
+      "when": "the command loads each",
+      "then": "each exits 1 and no SQL is issued",
+      "objective": "Verify strict shape validation.",
+      "preconditions": [
+        "Three temp definition files"
+      ],
+      "test_data": {
+        "variants": [
+          "extra field team",
+          "owner removed",
+          "malformed JSON"
+        ]
+      },
+      "steps": [
+        "Run main for each variant",
+        "Inspect exit and statements"
+      ],
+      "expected_results": [
+        "Each exit code is 1",
+        "Each report names the offending field or parse error",
+        "Zero SQL statements for all variants"
+      ],
+      "tags": [
+        "definition",
+        "validation"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-17",
+      "title": "Tag value character rules: valid name accepted, invalid forms rejected",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-FR-1",
+      "given": "definition name values at the validation boundary",
+      "when": "each is loaded",
+      "then": "only identifier-style names pass; others exit 1",
+      "objective": "Verify name/tag value regex and UC tag character limits.",
+      "preconditions": [
+        "Temp definition files differing only in name"
+      ],
+      "test_data": {
+        "valid": [
+          "Commercial"
+        ],
+        "invalid": [
+          "",
+          " Commercial",
+          "Commercial ",
+          "Comm=ercial",
+          "Comm,ercial",
+          "Comm.ercial",
+          "Comm/ercial",
+          "Comm'ercial",
+          "Comm\"ercial",
+          "Commercial\n",
+          "C",
+          "<1001 chars of 'a'>"
+        ],
+        "note": "key is always the constant 'domain'"
+      },
+      "steps": [
+        "Load the valid name",
+        "Load each invalid name"
+      ],
+      "expected_results": [
+        "Valid name proceeds to SQL",
+        "Every invalid name exits 1 with zero SQL",
+        "Report names the invalid field without echoing control characters raw"
+      ],
+      "tags": [
+        "tag-rules",
+        "boundary"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-18",
+      "title": "Transient warehouse error is retried then succeeds",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-7",
+      "given": "a statement fails twice with a transient error then succeeds",
+      "when": "the command runs",
+      "then": "it is retried within 3 attempts and the run exits 0",
+      "objective": "Verify bounded retry with backoff and jitter (recorded sleeps, no real waiting).",
+      "preconditions": [
+        "Fake Warehouse raises transient error on attempts 1-2 of one table statement",
+        "Sleep function injected and recorded"
+      ],
+      "test_data": {
+        "fail_attempts": 2,
+        "max_attempts": 3,
+        "backoff_base_s": 1,
+        "backoff_cap_s": 8
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Count attempts for the failing statement",
+        "Inspect recorded sleeps"
+      ],
+      "expected_results": [
+        "Statement attempted exactly 3 times",
+        "2 sleeps recorded, each within [0, min(8, 1*2^n)] (full jitter)",
+        "Exit code 0 and 13 of 13 tagged"
+      ],
+      "tags": [
+        "retry",
+        "reliability"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-19",
+      "title": "Persistent transient error stops after 3 attempts and exits 3",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-7",
+      "given": "a statement that always fails with a transient error",
+      "when": "the command runs",
+      "then": "exactly 3 attempts then non-zero exit 3",
+      "objective": "Verify the retry bound.",
+      "preconditions": [
+        "Fake Warehouse always raises transient error on one statement",
+        "Sleep recorded"
+      ],
+      "test_data": {
+        "max_attempts": 3
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Count attempts",
+        "Inspect exit"
+      ],
+      "expected_results": [
+        "Exactly 3 attempts, never 4",
+        "Exit code 3",
+        "Report names the failed object and error class only"
+      ],
+      "tags": [
+        "retry",
+        "negative"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-20",
+      "title": "Warehouse start-up failure exits 4",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-02-FR-4",
+      "given": "the warehouse cannot start within the start-up timeout",
+      "when": "the command runs",
+      "then": "exit 4 and no tag written",
+      "objective": "Verify exit code table follows deploy.py with no new codes.",
+      "preconditions": [
+        "Fake connection raises the start-up failure used by deploy.py"
+      ],
+      "test_data": {
+        "startup_timeout_s": 300
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Inspect exit and statements"
+      ],
+      "expected_results": [
+        "Exit code 4",
+        "Zero SET TAGS statements",
+        "Only codes 0, 1, 3, 4 are ever returned across TC-01..TC-20"
+      ],
+      "tags": [
+        "exit-codes"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-21",
+      "title": "Credentials resolve from env var or profile name, never a literal",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-8",
+      "given": "only a profile name or env var names are configured",
+      "when": "the command connects",
+      "then": "Settings come from env/profile resolution and no literal credential exists in domain.py or domains/commercial.json",
+      "objective": "Verify credential resolution path and absence of literals in code and config.",
+      "preconditions": [
+        "Env vars set to <DATABRICKS_TOKEN_ENV_PLACEHOLDER> style synthetic values, profile name <PROFILE>"
+      ],
+      "test_data": {
+        "env": {
+          "DATABRICKS_HOST": "<HOST_PLACEHOLDER>",
+          "DATABRICKS_TOKEN": "<TOKEN_PLACEHOLDER>"
+        }
+      },
+      "steps": [
+        "Run main with env-only resolution; capture Settings via resolve_settings",
+        "Run main with profile only",
+        "Grep domain.py and domains/commercial.json for token/host patterns"
+      ],
+      "expected_results": [
+        "Settings resolved from env or profile in both runs",
+        "No token- or host-shaped literal in domain.py or the definition file"
+      ],
+      "tags": [
+        "credentials"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-22",
+      "title": "Run is metadata-only: no data change, only allow-listed statement kinds",
+      "type": "integration",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-AC-9",
+      "given": "fake tables with seeded synthetic row counts",
+      "when": "the command runs (twice)",
+      "then": "row counts are unchanged, no data commit occurs, and no CREATE CATALOG / GRANT / Genie statement is issued",
+      "objective": "Verify no data change and no catalog, grant or Genie creation.",
+      "preconditions": [
+        "Fake tables hold synthetic rows, counts recorded per table",
+        "Fake tracks table version/commit counter"
+      ],
+      "test_data": {
+        "rows_per_table": "synthetic, e.g. 100",
+        "allowed_statement_prefixes": [
+          "ALTER SCHEMA",
+          "ALTER TABLE",
+          "SELECT ... information_schema",
+          "SHOW/DESCRIBE metadata"
+        ]
+      },
+      "steps": [
+        "Record row counts and version per table",
+        "Run domain.main([]) twice",
+        "Compare counts and versions",
+        "Match every recorded statement against allowed kinds"
+      ],
+      "expected_results": [
+        "Row counts identical before and after",
+        "Table data version counter unchanged",
+        "No INSERT, UPDATE, DELETE, MERGE, OPTIMIZE, CREATE, DROP, GRANT statements",
+        "Column lists unchanged"
+      ],
+      "tags": [
+        "no-data-change",
+        "metadata-only"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-23",
+      "title": "One log line per object and summary count",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-02-NFR-observability",
+      "given": "a clean fake workspace",
+      "when": "the command runs with log capture",
+      "then": "13 per-object lines (name, tag result) plus summary tagged 13 of 13; failures list missing, conflicting or denied objects",
+      "objective": "Verify observability output.",
+      "preconditions": [
+        "Log capture enabled"
+      ],
+      "test_data": {
+        "expected_object_lines": 13
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Parse captured log lines",
+        "Repeat with one conflicting object"
+      ],
+      "expected_results": [
+        "13 per-object lines each with object name and result",
+        "Summary line 'tagged 13 of 13'",
+        "Conflict run report lists the conflicting object with its category"
+      ],
+      "tags": [
+        "observability",
+        "logging"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain.py + test_domain_plan.py + test_domain_preflight.py"
+      }
+    }
+  ]
+}

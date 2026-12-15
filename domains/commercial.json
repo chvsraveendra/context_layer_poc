@@ -1,0 +1,19 @@
+{
+  "name": "Commercial",
+  "description": "Governed commercial analytics domain for pharma.commercial: Rx estimates, claims, rebate units, utilization and formulary coverage gold tables consumed by the Genie space.",
+  "owner": "Oleg Zabolotsky",
+  "member_tables": [
+    "commercial_product",
+    "commercial_territory",
+    "commercial_plan",
+    "commercial_formulary",
+    "commercial_pbm_contract",
+    "commercial_hcp",
+    "commercial_reporting_period",
+    "commercial_rx_fact",
+    "commercial_rebate_fact",
+    "commercial_claims_fact",
+    "commercial_coverage_fact",
+    "commercial_utilization_fact"
+  ]
+}
