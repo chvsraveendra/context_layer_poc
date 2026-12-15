@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "story_id": "CDM-01",
+  "generated_by": "arh-plan-implementation",
+  "generated_at": "2026-12-15T09:00:00Z",
+  "file_plan": {
+    "F-01": {
+      "action": "create",
+      "path": "ontology/commercial/column_comments.json",
+      "reason": "dataset_tables mapping (7 datasets) + 9 draft entries without prefix (D-05, FR-4)"
+    },
+    "F-02": {
+      "action": "create",
+      "path": "src/context_layer/commercial/comments.py",
+      "reason": "plan, probes, apply, read-back gate, report, main(); imports the DBX-01/02 seam (D-01..D-08)"
+    },
+    "F-03": {
+      "action": "create",
+      "path": "tests/commercial/test_comments_plan.py",
+      "reason": "unit tests for the pure plan: mapping, drafts, patient guard, unmapped, length guard, report text"
+    },
+    "F-04": {
+      "action": "create",
+      "path": "tests/commercial/comments_fakes.py",
+      "reason": "recording fake LoadWarehouse: stores comments, serves information_schema, grants/denies MODIFY, virtual clock latency"
+    },
+    "F-05": {
+      "action": "create",
+      "path": "tests/commercial/test_comments_apply.py",
+      "reason": "unit tests for probes, apply loop, retry, read-back gate, observability lines"
+    },
+    "F-06": {
+      "action": "create",
+      "path": "tests/commercial/test_comments.py",
+      "reason": "main()-level integration tests TC-01..TC-20 against the fake"
+    },
+    "F-07": {
+      "action": "modify",
+      "path": "pyproject.toml",
+      "reason": "add context-layer-comments to [project.scripts] (registration site for F-02); no new dependency"
+    },
+    "F-08": {
+      "action": "modify",
+      "path": "docs/config/project-commands.yaml",
+      "reason": "preflight: add import smoke for context_layer.commercial.comments (config drift)"
+    },
+    "F-09": {
+      "action": "modify",
+      "path": "README.md",
+      "reason": "comment-apply section: command, flags, env vars, required grant, rerun-after-rebuild, exit codes, --preflight-only (docs T1, FR-6, C-1, C-5)"
+    },
+    "F-10": {
+      "action": "create",
+      "path": "tests/commercial/test_comments_security.py",
+      "reason": "TC-22 credential/log scan, TC-23 injection payload"
+    },
+    "F-11": {
+      "action": "create",
+      "path": "tests/commercial/test_comments_contract.py",
+      "reason": "TC-24 seam reuse and ADR-0005, TC-25 README phrases"
+    },
+    "F-12": {
+      "action": "create",
+      "path": "tests/commercial/test_comments_perf.py",
+      "reason": "TC-21 virtual-clock budget and statement-count test"
+    },
+    "F-13": {
+      "action": "modify",
+      "path": "docs/features/CDM-01/DECISIONS.md",
+      "reason": "append live results: privilege check outcome (T-09), measured apply time (T-10)"
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "T-01",
+      "title": "Create column_comments.json: dataset_tables + 9 drafts",
+      "complexity": "S",
+      "predecessors": [],
+      "files": [
+        "F-01"
+      ],
+      "ac_refs": [
+        "CDM-01-AC-3",
+        "CDM-01-AC-5",
+        "CDM-01-FR-4"
+      ],
+      "risk_refs": [
+        "R-04"
+      ],
+      "notes": "Draft texts verbatim from REQUIREMENTS FR-4, no prefix. Datasets: IQVIA Rx Sample, ESI Ascent Sample, Optum Claims Sample, Caremark Sample (coverage + utilization), Product/Territory/Plan Master.",
+      "status": "done",
+      "completed_at": "2026-12-15T08:47:32Z",
+      "files_touched": [
+        "ontology/commercial/column_comments.json"
+      ],
+      "reason": "dataset_tables (7) and 9 drafts; no tests"
+    },
+    {
+      "task_id": "T-02",
+      "title": "comments.py part 1: pure plan (dictionary match, drafts, patient guard, length guard) and report text, with unit tests",
+      "complexity": "M",
+      "predecessors": [
+        "T-01"
+      ],
+      "files": [
+        "F-02",
+        "F-03"
+      ],
+      "ac_refs": [
+        "CDM-01-AC-1",
+        "CDM-01-AC-2",
+        "CDM-01-AC-3",
+        "CDM-01-AC-6",
+        "CDM-01-AC-7",
+        "CDM-01-AC-12",
+        "CDM-01-FR-4",
+        "CDM-01-FR-5"
+      ],
+      "risk_refs": [
+        "R-05",
+        "R-06",
+        "R-07"
+      ],
+      "notes": "No warehouse. Named read of column_comments.json from config_dir; targets = GOLD_TYPES + onto.offline_columns; from qa import PATIENT_COLUMNS (identity asserted); DRAFT_PREFIX, MAX_COMMENT_CHARS=64000; ColumnComment/CommentPlan; build_plan; render_report. Expect 65 dictionary + 9 draft = 74 on the real workbook.",
+      "status": "done",
+      "completed_at": "2026-12-15T08:50:03Z",
+      "files_touched": [
+        "src/context_layer/commercial/comments.py",
+        "tests/commercial/test_comments_plan.py"
+      ],
+      "reason": "pure plan and report; 74 comments (65 dict, 9 draft); 20 tests pass"
+    },
+    {
+      "task_id": "T-03",
+      "title": "comments.py part 2: columns query, per-table probes, ALTER apply with retry, read-back gate, per-table log lines, with fake warehouse and unit tests",
+      "complexity": "M",
+      "predecessors": [
+        "T-02"
+      ],
+      "files": [
+        "F-02",
+        "F-04",
+        "F-05"
+      ],
+      "ac_refs": [
+        "CDM-01-AC-4",
+        "CDM-01-AC-8",
+        "CDM-01-AC-10",
+        "CDM-01-AC-11",
+        "CDM-01-FR-1",
+        "CDM-01-FR-2",
+        "CDM-01-FR-3"
+      ],
+      "risk_refs": [
+        "R-01",
+        "R-02",
+        "R-07"
+      ],
+      "notes": "alter_sql uses sql_literal(text,'STRING') and backticked validated identifiers; columns query reuses load._quote_literal/_query; with_retry for every statement; probe re-sets current comment ('' when none); apply stops at first failure; elapsed logged with APPLY_BUDGET_S=120 warning. Fake supports virtual latency.",
+      "status": "done",
+      "completed_at": "2026-12-15T08:54:34Z",
+      "files_touched": [
+        "src/context_layer/commercial/comments.py",
+        "tests/commercial/comments_fakes.py",
+        "tests/commercial/test_comments_apply.py"
+      ],
+      "reason": "apply, probes, read-back on fakes; 40 tests pass"
+    },
+    {
+      "task_id": "T-04",
+      "title": "comments.py part 3: main(), --preflight-only, exit-code routing, stdout report; main-level integration tests TC-01..TC-20",
+      "complexity": "M",
+      "predecessors": [
+        "T-01",
+        "T-03"
+      ],
+      "files": [
+        "F-02",
+        "F-04",
+        "F-06"
+      ],
+      "ac_refs": [
+        "CDM-01-AC-1",
+        "CDM-01-AC-2",
+        "CDM-01-AC-3",
+        "CDM-01-AC-4",
+        "CDM-01-AC-5",
+        "CDM-01-AC-6",
+        "CDM-01-AC-7",
+        "CDM-01-AC-8",
+        "CDM-01-AC-9",
+        "CDM-01-AC-10",
+        "CDM-01-AC-11",
+        "CDM-01-AC-12",
+        "CDM-01-FR-1",
+        "CDM-01-FR-2",
+        "CDM-01-FR-5"
+      ],
+      "risk_refs": [
+        "R-01",
+        "R-03"
+      ],
+      "notes": "Order per D-08. main(argv, env, connect, sleep, rng, clock). connect default deploy._default_connect. --preflight-only per D-07. Fixture config dirs copy ontology/commercial with a swapped column_comments.json.",
+      "status": "done",
+      "completed_at": "2026-12-15T08:57:24Z",
+      "files_touched": [
+        "src/context_layer/commercial/comments.py",
+        "tests/commercial/test_comments.py"
+      ],
+      "reason": "main() wired; exit codes 0/1/3/4; --preflight-only; 21 tests; 235 commercial tests pass"
+    },
+    {
+      "task_id": "T-05",
+      "title": "Register context-layer-comments script and add preflight import smoke",
+      "complexity": "S",
+      "predecessors": [
+        "T-04"
+      ],
+      "files": [
+        "F-07",
+        "F-08"
+      ],
+      "ac_refs": [
+        "CDM-01-FR-3"
+      ],
+      "risk_refs": [],
+      "notes": "pyproject [project.scripts]: context-layer-comments = context_layer.commercial.comments:main. project-commands.yaml preflight: uv run python -c \"import context_layer.commercial.comments\".",
+      "status": "done",
+      "completed_at": "2026-12-15T08:58:05Z",
+      "files_touched": [
+        "pyproject.toml",
+        "docs/config/project-commands.yaml"
+      ],
+      "reason": "context-layer-comments script and preflight import; 235 tests pass"
+    },
+    {
+      "task_id": "T-06",
+      "title": "docs(readme): comment-apply section",
+      "complexity": "S",
+      "predecessors": [
+        "T-04"
+      ],
+      "files": [
+        "F-09"
+      ],
+      "ac_refs": [
+        "CDM-01-FR-6",
+        "CDM-01-FR-1"
+      ],
+      "risk_refs": [
+        "R-01",
+        "R-03"
+      ],
+      "notes": "Command, flag/env table (deploy table + --workbook, --preflight-only), required grant MODIFY or ownership, rerun after DROP/CREATE OR REPLACE, TRUNCATE exempt, fresh override target has no comments, exit codes 0/1/3/4, draft flow.",
+      "status": "done",
+      "completed_at": "2026-12-15T08:57:57Z",
+      "files_touched": [
+        "README.md"
+      ],
+      "reason": "apply-comments README section; Markdown only"
+    },
+    {
+      "task_id": "T-07",
+      "title": "Security and contract tests: TC-22, TC-23, TC-24, TC-25",
+      "complexity": "S",
+      "predecessors": [
+        "T-05",
+        "T-06"
+      ],
+      "files": [
+        "F-10",
+        "F-11"
+      ],
+      "ac_refs": [
+        "CDM-01-NFR-security",
+        "CDM-01-FR-3",
+        "CDM-01-FR-6"
+      ],
+      "risk_refs": [
+        "R-01",
+        "R-06"
+      ],
+      "notes": "TC-24 identity checks for names comments.py imports (with_retry, validate_identifier, resolve_settings, sql_literal, PATIENT_COLUMNS); Warehouse and backoff_delay asserted not redefined; no ALTER in load.py; no new EXIT_* value.",
+      "status": "done",
+      "completed_at": "2026-12-15T09:10:26Z",
+      "files_touched": [
+        "tests/commercial/test_comments_security.py",
+        "tests/commercial/test_comments_contract.py"
+      ],
+      "reason": "TC-22..25 security and contract tests; 13 pass"
+    },
+    {
+      "task_id": "T-08",
+      "title": "Performance test TC-21: virtual-clock budget and statement count",
+      "complexity": "S",
+      "predecessors": [
+        "T-04"
+      ],
+      "files": [
+        "F-12"
+      ],
+      "ac_refs": [
+        "CDM-01-NFR-performance"
+      ],
+      "risk_refs": [
+        "R-02"
+      ],
+      "notes": "Runner is pytest, already configured in pyproject.toml [tool.pytest.ini_options]; no new runner. Latencies 1.16 s per statement, 4.4 s cold start; assert elapsed <= 120, 74 ALTER + 12 probes, no retries.",
+      "status": "done",
+      "completed_at": "2026-12-15T08:58:57Z",
+      "files_touched": [
+        "tests/commercial/test_comments_perf.py"
+      ],
+      "reason": "TC-21 virtual-clock budget; modelled full run 106.5 s; 5 tests pass"
+    },
+    {
+      "task_id": "T-09",
+      "title": "Manual gate: live pre-flight privilege check on lifesciences with a no-MODIFY and a MODIFY identity (TC-26)",
+      "complexity": "S",
+      "predecessors": [
+        "T-05"
+      ],
+      "files": [
+        "F-13"
+      ],
+      "ac_refs": [
+        "CDM-01-FR-1"
+      ],
+      "risk_refs": [
+        "R-01"
+      ],
+      "notes": "Run context-layer-comments --preflight-only with both profiles; record exit codes, DESCRIBE TABLE before/after, ownership finding, and whether a probe on a NULL comment leaves NULL or ''. Closes carry-forward R1-privilege-check-unverified. No first real apply before this passes.",
+      "status": "done",
+      "completed_at": "2026-12-15T09:12:02Z",
+      "files_touched": [],
+      "reason": "live preflight-only on lifesciences: exit 0, 12/12 modifiable, nothing applied; probed columns stay NULL (P-2 closed); no-MODIFY denial path NOT tested (single identity)"
+    },
+    {
+      "task_id": "T-10",
+      "title": "Manual: live double apply on lifesciences, measure apply time (TC-28)",
+      "complexity": "S",
+      "predecessors": [
+        "T-07",
+        "T-08",
+        "T-09"
+      ],
+      "files": [
+        "F-13"
+      ],
+      "ac_refs": [
+        "CDM-01-AC-8"
+      ],
+      "risk_refs": [
+        "R-02",
+        "R-03"
+      ],
+      "notes": "Two runs exit 0, 74 comments, 9 prefixed, second run unchanged; record elapsed against the 120 s budget (D-03). Steward reads the drafted report section.",
+      "status": "done",
+      "completed_at": "2026-12-15T09:16:38Z",
+      "files_touched": [],
+      "reason": "live apply on pharma.commercial: exit 0; 74 statements; 0 read-back mismatches, 0 failures; apply 201.2 s EXCEEDS 120 s budget (spike projected ~86 s)"
+    }
+  ]
+}

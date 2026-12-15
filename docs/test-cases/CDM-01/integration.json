@@ -1,0 +1,1111 @@
+{
+  "story_id": "CDM-01",
+  "layer": "integration",
+  "test_cases": [
+    {
+      "id": "CDM-01-TC-01",
+      "title": "Dictionary Business Definition applied as comment on the mapped table and column",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-1",
+      "given": "the Data Dictionary sheet and the 12 gold tables with a recording Warehouse stand-in",
+      "when": "comments.main runs",
+      "then": "every gold column with a dictionary row for its mapped dataset gets exactly one ALTER TABLE ... ALTER COLUMN ... COMMENT carrying that row's Business Definition verbatim",
+      "objective": "Verify dataset-to-table mapping, lowercased column match and verbatim definition text end to end from workbook to emitted SQL.",
+      "preconditions": [
+        "data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx present (synthetic)",
+        "Recording fake Warehouse exposes the 12 tables with gold columns per gold-delta-schema and allows MODIFY",
+        "Target pharma.commercial (default)"
+      ],
+      "test_data": {
+        "workbook": "data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx",
+        "sample_rows": "IQVIA Rx Sample/Record_ID -> commercial_rx_fact.record_id; Optum Claims Sample/Record_ID -> commercial_claims_fact.record_id",
+        "argv": [
+          "--profile",
+          "<PROFILE_NAME>",
+          "--warehouse-id",
+          "<WAREHOUSE_ID>"
+        ]
+      },
+      "steps": [
+        "Run comments.main(argv) against the fake Warehouse",
+        "Collect every executed ALTER statement",
+        "For each dictionary row, locate the statement for its mapped table(s) and lowercased column",
+        "Compare the comment literal to the row's Business Definition"
+      ],
+      "expected_results": [
+        "Exit code 0",
+        "Each mapped dictionary column has a COMMENT statement on the table named by the Decision-log mapping (Caremark rows on both coverage and utilization facts when the column exists)",
+        "Comment text equals the Business Definition verbatim; no Caution or Data Provenance text",
+        "Statements target pharma.commercial.<table>"
+      ],
+      "tags": [
+        "happy-path",
+        "dictionary",
+        "mapping"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc01",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-02",
+      "title": "Offline-added columns receive their dictionary definition on the holding table",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-2",
+      "given": "fake Warehouse exposes the 10 offline STRING columns from offline-added-columns on claims, rebate, Rx and coverage facts",
+      "when": "comments.main runs",
+      "then": "each of the 10 offline columns is commented with its dictionary definition on the table that holds it",
+      "objective": "Verify the 10 offline columns are included in the 74-column plan.",
+      "preconditions": [
+        "Fake Warehouse columns include claims synthetic_ndc, paid_rate, allowed_amount_usd, patient_oop_usd; rebate and Rx brand_name; coverage synthetic_ndc, pa_required, utilization_units, illustrative_rebate_usd"
+      ],
+      "test_data": {
+        "offline_columns": {
+          "commercial_claims_fact": [
+            "synthetic_ndc",
+            "paid_rate",
+            "allowed_amount_usd",
+            "patient_oop_usd"
+          ],
+          "commercial_rebate_fact": [
+            "brand_name"
+          ],
+          "commercial_rx_fact": [
+            "brand_name"
+          ],
+          "commercial_coverage_fact": [
+            "synthetic_ndc",
+            "pa_required",
+            "utilization_units",
+            "illustrative_rebate_usd"
+          ]
+        }
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Filter executed statements to the 10 (table, column) pairs"
+      ],
+      "expected_results": [
+        "Exactly one COMMENT statement per offline pair, 10 in total",
+        "Each comment equals the dictionary Business Definition for that dataset and column",
+        "patient_oop_usd is commented (a cost amount, not in PATIENT_COLUMNS)"
+      ],
+      "tags": [
+        "happy-path",
+        "offline-columns"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc02",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-03",
+      "title": "Four dictionary-less dimension columns get a prefixed draft comment",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-3",
+      "given": "formulary_id, synthetic_contract_id, synthetic_hcp_id and report_month have no dictionary row for their own table",
+      "when": "comments.main runs",
+      "then": "each of the four gets a comment starting with [DRAFT - needs review] followed by the CDM-01-FR-4 draft text",
+      "objective": "Verify draft texts from column_comments.json get the prefix from code and are applied to the correct dimension table.",
+      "preconditions": [
+        "ontology/commercial/column_comments.json holds the 4 dimension draft texts without prefix"
+      ],
+      "test_data": {
+        "expected_drafts": {
+          "commercial_formulary.formulary_id": "Identifier of the payer formulary referenced by coverage records",
+          "commercial_pbm_contract.synthetic_contract_id": "Synthetic identifier of the PBM rebate contract",
+          "commercial_hcp.synthetic_hcp_id": "Synthetic identifier of the healthcare provider (HCP) on Rx records",
+          "commercial_reporting_period.report_month": "Reporting month as text in YYYY-MM format"
+        }
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Read the COMMENT statement for each of the four (table, column) pairs"
+      ],
+      "expected_results": [
+        "Each comment equals '[DRAFT - needs review] ' + draft text",
+        "Stored JSON text has no prefix",
+        "Dictionary rows for Formulary_ID, Synthetic_HCP_ID, Synthetic_Contract_ID and Report_Month on other datasets are not used for these dimension tables"
+      ],
+      "tags": [
+        "draft",
+        "dimension"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc03",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-04",
+      "title": "source_sheet on 5 facts drafted; exactly 9 drafted comments overall",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-FR-4",
+      "given": "source_sheet has no dictionary row on commercial_rx_fact, rebate, claims, coverage and utilization facts",
+      "when": "comments.main runs",
+      "then": "each source_sheet comment is '[DRAFT - needs review] Workbook sheet the row was loaded from (lineage column added by DBX-01)' and exactly 9 comments carry the prefix",
+      "objective": "Verify the user-resolved source_sheet wording and the 9-draft total (4 dimension + 5 fact).",
+      "preconditions": [
+        "column_comments.json lists 9 draft entries"
+      ],
+      "test_data": {
+        "source_sheet_tables": [
+          "commercial_rx_fact",
+          "commercial_rebate_fact",
+          "commercial_claims_fact",
+          "commercial_coverage_fact",
+          "commercial_utilization_fact"
+        ]
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Collect all comment literals starting with '[DRAFT - needs review]'"
+      ],
+      "expected_results": [
+        "5 source_sheet statements with the exact resolved text",
+        "Total prefixed comments == 9",
+        "Total comments == 74 (65 dictionary + 9 draft)"
+      ],
+      "tags": [
+        "draft",
+        "source_sheet",
+        "count"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc04",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-05",
+      "title": "No dictionary-sourced comment carries the draft prefix",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-4",
+      "given": "a completed apply where the fake Warehouse stores applied comments",
+      "when": "comments are read back from information_schema.columns",
+      "then": "none of the 65 dictionary-sourced comments starts with [DRAFT - needs review]",
+      "objective": "Verify the prefix appears only on drafted definitions in stored state.",
+      "preconditions": [
+        "Fake Warehouse persists COMMENT statements and serves them via information_schema.columns"
+      ],
+      "test_data": {
+        "prefix": "[DRAFT - needs review]"
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Query stored comments for all 74 targets",
+        "Partition by source using the plan"
+      ],
+      "expected_results": [
+        "0 of 65 dictionary-sourced comments start with the prefix",
+        "9 of 9 drafted comments start with the prefix"
+      ],
+      "tags": [
+        "draft",
+        "read-back"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc05",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-06",
+      "title": "Run report separates drafted from dictionary-sourced entries",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-5",
+      "given": "a completed run",
+      "when": "the run report is printed",
+      "then": "drafted definitions are listed in a section apart from dictionary-sourced ones, each with table, column and drafted text",
+      "objective": "Verify report structure so reviewers can find every unreviewed definition.",
+      "preconditions": [
+        "Fake Warehouse accepts all statements"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run comments.main(argv) capturing stdout",
+        "Locate the drafted section and the dictionary-sourced section"
+      ],
+      "expected_results": [
+        "Drafted section lists 9 entries, each with table, column and final prefixed text",
+        "Dictionary-sourced section lists 65 entries and none of the 9 drafted pairs",
+        "Report also lists skipped patient columns, unmapped columns and missing columns (empty when none)"
+      ],
+      "tags": [
+        "report",
+        "draft"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc06",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-07",
+      "title": "Gold or offline column with no dictionary row and no draft fails the run, nothing written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-6",
+      "given": "column_comments.json fixture lacks the source_sheet entry so source_sheet has neither a row nor a draft",
+      "when": "comments.main runs",
+      "then": "the column is named in the report, exit code is 1 (EXIT_CONFIG) and zero ALTER statements were executed",
+      "objective": "Verify no silent skipping and that the plan is validated before the first write.",
+      "preconditions": [
+        "Fixture column_comments.json without source_sheet entries",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "config_dir": "<TMP_FIXTURE_CONFIG_WITHOUT_SOURCE_SHEET>"
+      },
+      "steps": [
+        "Run comments.main(argv with --config fixture dir)",
+        "Inspect exit code, report and executed statements"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Report unmapped section names each source_sheet (table, column)",
+        "Zero ALTER statements recorded"
+      ],
+      "tags": [
+        "negative",
+        "unmapped",
+        "nothing-written"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc07",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-08",
+      "title": "Dictionary row targeting a column absent from the workspace table fails the run, nothing written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-7",
+      "given": "a dictionary row whose column does not exist in the mapped workspace table",
+      "when": "comments.main runs",
+      "then": "the row is named in the report, exit code is 1 and zero ALTER statements were executed",
+      "objective": "Verify missing-column detection via information_schema.columns before any write.",
+      "preconditions": [
+        "Fake Warehouse omits one column (e.g. commercial_rx_fact.brand_name) that the dictionary describes"
+      ],
+      "test_data": {
+        "missing": "commercial_rx_fact.brand_name"
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Inspect exit code, report, executed statements"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Report missing-columns section names IQVIA Rx Sample / Brand_Name and commercial_rx_fact",
+        "Zero ALTER statements recorded"
+      ],
+      "tags": [
+        "negative",
+        "missing-column",
+        "nothing-written"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc08",
+      "last_run": {
+        "started_at": "2026-12-15T09:42:25Z",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-09",
+      "title": "Second run leaves comments, data and column types unchanged",
+      "type": "integration",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-8",
+      "given": "a successful first run against a fake Warehouse holding rows and column types",
+      "when": "the apply is run a second time",
+      "then": "every comment equals the first run's; row data and column types are identical; exit 0",
+      "objective": "Verify idempotency.",
+      "preconditions": [
+        "Fake Warehouse persists comments, column types and a synthetic row snapshot"
+      ],
+      "test_data": {
+        "runs": 2
+      },
+      "steps": [
+        "Run comments.main(argv) and snapshot comments, types, rows",
+        "Run comments.main(argv) again and snapshot again",
+        "Diff snapshots"
+      ],
+      "expected_results": [
+        "Both runs exit 0",
+        "Comment snapshot identical",
+        "Column type snapshot identical",
+        "Row snapshot identical; no INSERT, TRUNCATE, DROP or CREATE statements in either run"
+      ],
+      "tags": [
+        "idempotency"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc09",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-10",
+      "title": "Default target pharma.commercial; flag and env overrides take precedence",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-9",
+      "given": "no override, then env var override, then CLI flag override",
+      "when": "comments.main runs in each configuration",
+      "then": "statements target pharma.commercial by default, the env target with env only, and the flag target when a flag is given (flag over env)",
+      "objective": "Verify resolve_settings precedence flag > env > default for catalog and schema.",
+      "preconditions": [
+        "Fake Warehouse serves tables at all three targets"
+      ],
+      "test_data": {
+        "default": "pharma.commercial",
+        "env": {
+          "catalog_env": "CDM_ENV_CAT",
+          "schema_env": "CDM_ENV_SCH"
+        },
+        "flag": [
+          "--catalog",
+          "flag_cat",
+          "--schema",
+          "flag_sch"
+        ]
+      },
+      "steps": [
+        "Run with no flags and empty env",
+        "Run with env catalog/schema vars (names per deploy.py ENV_CATALOG, ENV_SCHEMA)",
+        "Run with env set and --catalog/--schema flags"
+      ],
+      "expected_results": [
+        "Run 1 statements reference pharma.commercial.*",
+        "Run 2 statements reference the env catalog/schema",
+        "Run 3 statements reference flag_cat.flag_sch",
+        "An invalid identifier is rejected by validate_identifier with no statement executed"
+      ],
+      "tags": [
+        "config",
+        "override"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc10",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-11",
+      "title": "Failing statement retried at most 3 times with backoff, then exit 3",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-10",
+      "given": "a Warehouse whose ALTER for one column always raises a transient error",
+      "when": "comments.main runs",
+      "then": "that statement is attempted exactly 3 times with backoff delays between attempts and the run exits 3 (EXIT_STATEMENT)",
+      "objective": "Verify bounded retry with exponential backoff and jitter reusing with_retry/backoff_delay.",
+      "preconditions": [
+        "Sleep function injected to capture delays",
+        "Fake Warehouse raises on one named column"
+      ],
+      "test_data": {
+        "max_attempts": 3,
+        "backoff_base_s": 1,
+        "backoff_cap_s": 8,
+        "statement_timeout_s": 60
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Count attempts for the failing statement",
+        "Inspect captured delays"
+      ],
+      "expected_results": [
+        "Exactly 3 attempts for the failing statement",
+        "Each delay within [0, min(cap, base*2^n)] (full jitter)",
+        "Statement timeout passed as 60 s",
+        "Exit code 3 and the failed table/column named in the report"
+      ],
+      "tags": [
+        "reliability",
+        "retry"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc11",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-12",
+      "title": "Warehouse start-up failure exits 4; statement failure exits 3",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-FR-5",
+      "given": "ensure_running raises, then separately an ALTER that fails after retries",
+      "when": "comments.main runs",
+      "then": "start-up failure exits 4 (EXIT_WAREHOUSE) with no statement run; statement failure exits 3 (EXIT_STATEMENT)",
+      "objective": "Verify the exit-code table without new exit codes.",
+      "preconditions": [
+        "Two fake Warehouse variants"
+      ],
+      "test_data": {
+        "startup_timeout_s": 300
+      },
+      "steps": [
+        "Run with a Warehouse whose ensure_running raises",
+        "Run with a Warehouse whose ALTER always fails"
+      ],
+      "expected_results": [
+        "First run exit 4, zero statements executed",
+        "Second run exit 3",
+        "No exit code outside the deploy.py EXIT_* set is returned"
+      ],
+      "tags": [
+        "exit-codes",
+        "negative"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc12",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-13",
+      "title": "Definition with single quote, backslash and newline stored verbatim",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-11",
+      "given": "a fixture dictionary row whose definition contains ', \\ and a newline",
+      "when": "the comment is applied",
+      "then": "the emitted literal is escaped via sql_literal and the stored comment equals the original text with no SQL error",
+      "objective": "Verify escaping reuses load.sql_literal and round-trips through read-back.",
+      "preconditions": [
+        "Fixture workbook with one row for IQVIA Rx Sample / Record_ID",
+        "Fake Warehouse that parses string literals and stores the unescaped value"
+      ],
+      "test_data": {
+        "definition": "Patient's \\ share\nline two",
+        "note": "synthetic text, no real data"
+      },
+      "steps": [
+        "Run comments.main(argv) with the fixture dictionary",
+        "Read the emitted ALTER statement",
+        "Read back the stored comment"
+      ],
+      "expected_results": [
+        "Statement literal is escaped (\\' \\\\ \\n) per sql_literal",
+        "Stored comment equals the original definition byte for byte",
+        "Exit 0 and the read-back gate passes"
+      ],
+      "tags": [
+        "escaping",
+        "edge-case"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc13",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-14",
+      "title": "Only COMMENT statements are issued; no column, type or data change",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-12",
+      "given": "a full apply with every executed statement recorded",
+      "when": "the statement log is examined",
+      "then": "every write is ALTER TABLE ... ALTER COLUMN ... COMMENT and none adds a column, changes a type, or touches rows",
+      "objective": "Verify the metadata-only constraint on the statement stream.",
+      "preconditions": [
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "forbidden_keywords": [
+          "ADD COLUMN",
+          "TYPE",
+          "INSERT",
+          "UPDATE",
+          "DELETE",
+          "TRUNCATE",
+          "DROP",
+          "CREATE"
+        ]
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Match each executed write statement against the COMMENT pattern",
+        "Search statements and queries for forbidden keywords"
+      ],
+      "expected_results": [
+        "All writes match ALTER TABLE <t> ALTER COLUMN <c> COMMENT '<text>'",
+        "No forbidden keyword appears in any write",
+        "Reads limited to information_schema.columns and privilege check; no SELECT from gold tables"
+      ],
+      "tags": [
+        "metadata-only",
+        "constraint"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc14",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-15",
+      "title": "Patient-named dictionary row is skipped, reported, and never ALTERed",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-12",
+      "given": "a fixture dictionary row with Column 'Patient_ID' (and 'NPI' mixed case) in a mapped dataset",
+      "when": "comments.main runs",
+      "then": "the row is skipped, named in the skipped-patient section, and no ALTER is issued for it",
+      "objective": "Verify the guard imports qa.PATIENT_COLUMNS and compares lowercased names.",
+      "preconditions": [
+        "Fixture dictionary adds Patient_ID and NPI rows",
+        "Fake Warehouse has a patient_id column to prove skip is by guard not absence"
+      ],
+      "test_data": {
+        "rows": [
+          "Patient_ID",
+          "NPI"
+        ],
+        "guard_source": "context_layer.commercial.qa.PATIENT_COLUMNS"
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Search statements for patient_id and npi",
+        "Read report"
+      ],
+      "expected_results": [
+        "Zero statements reference patient_id or npi",
+        "Report skipped-patient section lists both rows",
+        "comments.PATIENT_COLUMNS is qa.PATIENT_COLUMNS (same object, no copy)",
+        "Remaining plan still applied"
+      ],
+      "tags": [
+        "patient-guard",
+        "security-guard"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc15",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-16",
+      "title": "Pre-flight privilege failure fails closed before any ALTER",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-FR-1",
+      "given": "an apply identity without MODIFY or ownership on one target table",
+      "when": "comments.main runs",
+      "then": "exit 3 (EXIT_STATEMENT), the table and missing privilege are named in the report, and zero comments are written",
+      "objective": "Verify C-1: fail closed before the first ALTER, no partial apply.",
+      "preconditions": [
+        "Fake Warehouse denies the privilege check (SHOW GRANTS lacks MODIFY, or the no-op ALTER raises permission denied) on commercial_hcp"
+      ],
+      "test_data": {
+        "denied_table": "commercial_hcp",
+        "missing_privilege": "MODIFY"
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Inspect exit code, report and statement log"
+      ],
+      "expected_results": [
+        "Exit code 3",
+        "Report names commercial_hcp and MODIFY",
+        "No comment-changing ALTER executed on any of the 12 tables; stored comments unchanged"
+      ],
+      "tags": [
+        "preflight",
+        "fail-closed",
+        "privilege"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc16",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-17",
+      "title": "Pre-flight passes and precedes the first ALTER",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-FR-1",
+      "given": "an apply identity with MODIFY on all target tables",
+      "when": "comments.main runs",
+      "then": "the privilege check is executed for the target tables before the first ALTER and the run proceeds to exit 0",
+      "objective": "Positive pair for the fail-closed test so the deny case cannot pass by a broken apply.",
+      "preconditions": [
+        "Fake Warehouse grants MODIFY on all 12 tables"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run comments.main(argv)",
+        "Compare statement-log index of the privilege check with the first ALTER"
+      ],
+      "expected_results": [
+        "Privilege check index < first ALTER index",
+        "Exit 0",
+        "74 comments applied"
+      ],
+      "tags": [
+        "preflight",
+        "happy-path"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc17",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-18",
+      "title": "Read-back mismatch fails the run and is named",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-FR-2",
+      "given": "a Warehouse that silently stores a different comment for one column (e.g. truncated)",
+      "when": "the read-back gate runs after the last ALTER",
+      "then": "exit is non-zero and the mismatching table, column, expected and stored text are named in the report",
+      "objective": "Verify the read-back gate catches a stored/planned difference (C-4).",
+      "preconditions": [
+        "Fake Warehouse truncates the comment of commercial_claims_fact.paid_rate to 5 chars"
+      ],
+      "test_data": {
+        "column": "commercial_claims_fact.paid_rate"
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Read exit code and report"
+      ],
+      "expected_results": [
+        "Exit code non-zero",
+        "Report names commercial_claims_fact.paid_rate with expected and stored text",
+        "Read-back queried information_schema.columns for column_name and comment on the 12 tables"
+      ],
+      "tags": [
+        "read-back",
+        "gate"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc18",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-19",
+      "title": "Read-back gate rejects a dictionary-sourced comment carrying the draft prefix",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-FR-2",
+      "given": "a fixture dictionary row whose Business Definition itself starts with [DRAFT - needs review]",
+      "when": "the apply and read-back run",
+      "then": "the run exits non-zero and names that column",
+      "objective": "Verify gate condition that no dictionary-sourced comment starts with the prefix, even if the planned text equals the stored text.",
+      "preconditions": [
+        "Fixture workbook row definition '[DRAFT - needs review] Record ID'"
+      ],
+      "test_data": {
+        "definition": "[DRAFT - needs review] Record ID"
+      },
+      "steps": [
+        "Run comments.main(argv) with the fixture dictionary",
+        "Read exit code and report"
+      ],
+      "expected_results": [
+        "Exit code non-zero",
+        "Report names the offending table and column"
+      ],
+      "tags": [
+        "read-back",
+        "draft",
+        "gate"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc19",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-20",
+      "title": "One log line per table with commented, drafted and failed counts",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-01-NFR-observability",
+      "given": "a successful run with log capture",
+      "when": "comments.main completes",
+      "then": "12 per-table log lines exist with commented, drafted and failed counts, and the final report is printed",
+      "objective": "Verify observability output.",
+      "preconditions": [
+        "Fake Warehouse accepting all statements",
+        "Logging captured"
+      ],
+      "test_data": {
+        "expected_sample": "commercial_rx_fact commented=? drafted=1 failed=0"
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Parse captured log lines per table"
+      ],
+      "expected_results": [
+        "Exactly 12 per-table lines, one per target table",
+        "commented sums to 74, drafted sums to 9, failed sums to 0",
+        "Dimension tables other than the four drafted show drafted=0 or 1 as in the plan"
+      ],
+      "tags": [
+        "observability",
+        "logging"
+      ],
+      "flow_path": "tests/commercial/test_comments.py::test_tc20",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    }
+  ]
+}

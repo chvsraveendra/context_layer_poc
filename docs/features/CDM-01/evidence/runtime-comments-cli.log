@@ -1,0 +1,25 @@
+usage: context-layer-deploy [-h] [--profile PROFILE]
+                            [--warehouse-id WAREHOUSE_ID] [--catalog CATALOG]
+                            [--schema SCHEMA]
+                            [--startup-timeout STARTUP_TIMEOUT]
+                            [--statement-timeout STATEMENT_TIMEOUT]
+                            [--config CONFIG]
+
+Deploy the commercial gold layer to Unity Catalog.
+
+options:
+  -h, --help            show this help message and exit
+  --profile PROFILE     Databricks CLI profile name (env
+                        DATABRICKS_CONFIG_PROFILE); required
+  --warehouse-id WAREHOUSE_ID
+                        SQL warehouse id (env CONTEXT_LAYER_WAREHOUSE_ID);
+                        required
+  --catalog CATALOG     catalog (env CONTEXT_LAYER_CATALOG, default pharma)
+  --schema SCHEMA       schema (env CONTEXT_LAYER_SCHEMA, default commercial)
+  --startup-timeout STARTUP_TIMEOUT
+                        warehouse start-up timeout, seconds (env
+                        CONTEXT_LAYER_STARTUP_TIMEOUT_S, default 300)
+  --statement-timeout STATEMENT_TIMEOUT
+                        per-statement timeout, seconds (env
+                        CONTEXT_LAYER_STATEMENT_TIMEOUT_S, default 60)
+  --config CONFIG       ontology config directory

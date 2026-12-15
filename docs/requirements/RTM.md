@@ -1,14 +1,30 @@
 # Requirements Traceability Matrix
-Source hash: fe00a3ab7299
+Source hash: 2840f7205127
 
 | ID | Title | Type | Parent | Pri | Size | Depends-on | Contract | Source | Tracker | Status |
 |----|-------|------|--------|-----|------|------------|----------|--------|---------|--------|
 | DBX | Databricks deploy and load | Epic | — | — | — | — | — | raw text | — | — |
 | DBX-01 | Deploy UC catalog, schema and Delta tables from ontology | Story | DBX | P1 | M | — | gold-delta-schema | raw text | — | validated |
 | DBX-02 | Load workbook sample data into Delta tables (QA-gated, idempotent) | Story | DBX | P1 | M | DBX-01 | gold-delta-schema | raw text | — | validated |
+| CDM | Commercial domain, column definitions and certified business pages | Epic | — | — | — | — | — | raw text (data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx) | — | — |
+| CDM-01 | Apply Data Dictionary column definitions to pharma.commercial tables (plus flagged draft definitions for 4 dictionary-less dims) | Story | CDM | P1 | M | DBX-01, DBX-02 | gold-delta-schema, offline-added-columns | raw text (data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx) | — | validated |
+| CDM-02 | Create the Commercial domain and assign pharma.commercial tables | Story | CDM | P1 | S | DBX-01 | gold-delta-schema | raw text (data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx) | — | validated |
+| CDM-03 | Generate 12 draft business pages (R01-R12) from Integration Rules, registered to the Commercial domain | Story | CDM | P1 | M | CDM-02 | commercial-domain | raw text (data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx) | — | validated |
+| CDM-04 | Certify business pages through the CLI manual gate (human-only, recorded in page file) | Story | CDM | P1 | M | CDM-03 | business-page | raw text (data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx) | — | validated |
 
 ## Decisions
 ```yaml
+- 2026-12-15 source hash: sha256 of the verbatim intake requirement text (2840f7205127); header line updated and now reflects the CDM intake, DBX rows are unchanged (reconciled, no ID reused).
+- 2026-12-15 RESOLVED Q1 domain (user answer): 'Commercial' = Unity Catalog tag domain=Commercial on the pharma.commercial schema and its 12 gold tables, plus a versioned domain definition file in the repo. Not a separate catalog, not a Genie space. No ontology or gold_types change.
+- 2026-12-15 RESOLVED Q2 business page (user answer): one versioned page file per Integration Rules row, R01-R12 (12 pages), registered to the Commercial domain. Not grouped by area, not Genie instructions.
+- 2026-12-15 RESOLVED Q3 manual gate (user answer): CLI record; reviewer, date and decision are written to the page file. States draft -> certified; an edit reverts certified to draft; rejection returns to draft with a reason; no agent may set certified. CDM-04 owns the CLI.
+- 2026-12-15 RESOLVED Q4 dictionary-less tables (user answer): formulary, pbm_contract, hcp and reporting_period have no Data Dictionary rows. CDM-01 writes draft column definitions for these four, derived from their columns (commercial_formulary.formulary_id, commercial_pbm_contract.synthetic_contract_id, commercial_hcp.synthetic_hcp_id, commercial_reporting_period.report_month), each flagged for human review and distinguishable from sourced definitions (e.g. comment prefix `[DRAFT - needs review]` and listed separately in the run report). No structural change: scope of CDM-01 grows, stories and Depends-on unchanged.
+- 2026-12-15 column definitions: source is Data Dictionary (60 rows: Dataset, Column, Data Type, Business Definition, Data Provenance, Key Role, Caution; 7 datasets). Applied as UC column COMMENTs on pharma.commercial tables via a dataset->table and column->gold column mapping; DBX-01 columns and offline-added columns (offline-added-columns contract) both covered. Sourced definitions come from the workbook, never hardcoded; the four derived drafts are the only generated text and are flagged (Q4). Unmapped dictionary rows are reported, not silently dropped. Rerun is idempotent. Data Type column is informational only; Delta types stay per the contracts.
+- 2026-12-15 patient guard: definitions text is checked against qa.py PATIENT_COLUMNS; no patient-identifier column may be defined or created. Synthetic data only (R07).
+- 2026-12-15 certification mechanics (per Q3): reviewer id passed explicitly to the CLI; record lives in the page file's certification block; no tracker or UI workflow. Detecting an edit to a certified page (content hash vs recorded) reverts it to draft.
+- 2026-12-15 split rationale (vertical-slice test): CDM-01 (column COMMENTs on tables) and CDM-02 (domain tag/definition) are independent mechanisms, each runnable and testable alone. CDM-03 (page generation from Integration Rules) needs only the domain contract, not column definitions. CDM-04 peels certification out of the page lifecycle because it owns a distinct mechanism: a human-only gate with reviewer identity and audit record; page generation is fully testable with zero certification, and certification is runnable against any frozen page shape. Draft state lives in CDM-03, certified/rejected transitions in CDM-04.
+- 2026-12-15 dependencies: CDM-01 depends on DBX-01 (tables exist) and DBX-02 (offline columns defined in the workspace); CDM-02 on DBX-01. All via frozen contracts.
+- 2026-12-15 out of scope: changing ontology/commercial/*.json or gold_types.py, bronze/silver, Genie space configuration, grants, Q01-Q08 changes.
 - 2026-12-14 table set: the 12 ontology entities with a gold_table (7 dims, 5 facts) — each has rows in a data sheet (verified in entities.json sources). AllFacts (kind meta, gold_table null) is excluded; non-data sheets (START HERE, Dashboard, Data Dictionary, QA Checks, etc.) get no tables. Table list is derived from ontology config at deploy time, not hardcoded.
 - 2026-12-14 table shape: columns/names identical to build.project() output (lowercase dim columns, fact measures, facts carry source_sheet) so Delta and CSV gold agree; reuse project(), do not reimplement.
 - 2026-12-14 naming: table names = commercial_* gold_table names; catalog and schema default to pharma.commercial (user-resolved), overridable by CLI flag or env var.

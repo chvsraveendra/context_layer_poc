@@ -1,0 +1,167 @@
+{
+  "story_id": "CDM-01",
+  "layer": "manual",
+  "test_cases": [
+    {
+      "id": "CDM-01-TC-26",
+      "title": "Live pre-flight privilege check on the lifesciences workspace fails closed",
+      "type": "integration",
+      "category": "negative",
+      "automatable": false,
+      "priority": "Must",
+      "requirement_id": "CDM-01-FR-1",
+      "given": "the lifesciences workspace with pharma.commercial and an identity lacking MODIFY, then one holding it",
+      "when": "the apply is run with each identity",
+      "then": "the identity without MODIFY exits 3 with zero comments written; the identity with MODIFY proceeds",
+      "objective": "Verify the real Unity Catalog privilege model (unverified in research R1); needs a live workspace and two real identities, which no automation here provides.",
+      "preconditions": [
+        "Access to the lifesciences workspace and a running SQL warehouse",
+        "Profile <PROFILE_NO_MODIFY> without MODIFY/ownership on pharma.commercial; profile <PROFILE_WITH_MODIFY> with it",
+        "Synthetic data only; record current comments via DESCRIBE TABLE beforehand"
+      ],
+      "test_data": {
+        "profiles": [
+          "<PROFILE_NO_MODIFY>",
+          "<PROFILE_WITH_MODIFY>"
+        ],
+        "target": "pharma.commercial"
+      },
+      "steps": [
+        "Run DESCRIBE TABLE on the 12 tables and save existing comments",
+        "Run the comment-apply CLI with <PROFILE_NO_MODIFY>",
+        "Note exit code and report",
+        "Re-run DESCRIBE TABLE on the 12 tables and diff against the saved comments",
+        "Run the CLI with <PROFILE_WITH_MODIFY> and confirm it proceeds"
+      ],
+      "expected_results": [
+        "No-MODIFY run exits 3 and the report names the table and MODIFY",
+        "Comments identical before and after the denied run",
+        "With-MODIFY run passes pre-flight and exits 0",
+        "The check mechanism (SHOW GRANTS or no-op ALTER) is recorded in DECISIONS.md"
+      ],
+      "tags": [
+        "live-workspace",
+        "preflight",
+        "privilege",
+        "lifesciences"
+      ],
+      "last_run": null
+    },
+    {
+      "id": "CDM-01-TC-27",
+      "title": "Spike: ALTER round-trip, cold start, multi-clause ALTER and max comment length",
+      "type": "performance",
+      "category": "boundary",
+      "automatable": false,
+      "priority": "Must",
+      "requirement_id": "CDM-01-NFR-performance",
+      "given": "the lifesciences workspace and a stopped SQL warehouse",
+      "when": "the spike measures one ALTER, warehouse start-up, a multi-clause ALTER and a long comment",
+      "then": "(a) ALTER round-trip, (b) cold start, (c) multi-clause support and (d) max comment length are recorded and the apply budget <SPIKE_BUDGET_S> (set-by-spike, <= 120 s) is logged in DECISIONS.md before PLAN approval",
+      "objective": "Set the apply budget from live measurement (C-2); numbers exist only on the real warehouse, and a human must decide the granularity and budget.",
+      "preconditions": [
+        "Warehouse stopped for the cold-start measurement",
+        "Write access on a scratch table, not a gold table, or a column whose prior comment is restored afterwards",
+        "Synthetic data only"
+      ],
+      "test_data": {
+        "budget_s": "<SPIKE_BUDGET_S>",
+        "budget_source": "set-by-spike",
+        "upper_bound_s": 120,
+        "long_comment_length_probe": [
+          74,
+          256,
+          1024,
+          4096
+        ],
+        "multi_clause_sql": "ALTER TABLE <scratch> ALTER COLUMN <c1> COMMENT '<t1>', ALTER COLUMN <c2> COMMENT '<t2>'"
+      },
+      "steps": [
+        "Start the warehouse from stopped and time ensure_running",
+        "Time 5 single-column ALTER ... COMMENT statements and take the mean and max",
+        "Run the multi-clause ALTER on a scratch table and note success or syntax error",
+        "Apply comments of increasing length and note the first rejection",
+        "Compute estimated apply time for 12 and for 74 statements plus cold start",
+        "Record (a)-(d) and the chosen budget in DECISIONS.md"
+      ],
+      "expected_results": [
+        "Four measurements recorded with units",
+        "Granularity decision (12 per-table or 74 per-column) recorded",
+        "Budget <SPIKE_BUDGET_S> recorded and <= 120 s, or the story budget revised as a Decision",
+        "Any changed prior comment restored"
+      ],
+      "tags": [
+        "spike",
+        "set-by-spike",
+        "budget-placeholder",
+        "live-workspace",
+        "lifesciences"
+      ],
+      "last_run": null
+    },
+    {
+      "id": "CDM-01-TC-28",
+      "title": "Live double run: 74 comments, 9 drafted, second run changes nothing",
+      "type": "e2e",
+      "category": "regression",
+      "automatable": false,
+      "priority": "Must",
+      "requirement_id": "CDM-01-AC-8",
+      "given": "the lifesciences workspace with the 12 gold tables, 10 offline columns and an identity holding MODIFY",
+      "when": "the apply is run twice and DESCRIBE TABLE is read after each",
+      "then": "both runs exit 0, 74 columns carry comments, exactly 9 start with [DRAFT - needs review], and run two leaves comments, data and column types unchanged",
+      "objective": "Rollout success signal on the real workspace; needs a live warehouse and a steward's eye on the report, which unit-level fakes cannot give.",
+      "preconditions": [
+        "Gold tables loaded with synthetic data; offline columns present",
+        "Row counts and DESCRIBE TABLE types captured before the first run"
+      ],
+      "test_data": {
+        "profile": "<PROFILE_WITH_MODIFY>",
+        "target": "pharma.commercial",
+        "expected": {
+          "commented": 74,
+          "drafted": 9,
+          "dictionary_sourced": 65
+        }
+      },
+      "steps": [
+        "Capture row counts and column types for the 12 tables",
+        "Run the apply CLI; save the report and exit code",
+        "Run DESCRIBE TABLE on the 12 tables and save comments",
+        "Run the apply CLI a second time; save report and exit code",
+        "Run DESCRIBE TABLE again and diff comments; recompare row counts and types",
+        "Read the drafted section of the report against the 9-entry list"
+      ],
+      "expected_results": [
+        "Both runs exit 0",
+        "74 comments present; exactly 9 start with [DRAFT - needs review]; none of the 65 dictionary-sourced do",
+        "Comment diff between runs empty; row counts and types unchanged",
+        "Drafted section of the report lists the 9 entries separately"
+      ],
+      "tags": [
+        "live-workspace",
+        "success-signal",
+        "idempotency",
+        "lifesciences"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T09:51:37Z",
+        "status": "PASS",
+        "verdict": "PASS",
+        "failure_reason": null,
+        "artefact": "out/cdm01-tc28-run2.log",
+        "runner": "manual-live",
+        "rerun_count": 0,
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 246000,
+            "reason": null
+          }
+        ],
+        "evidence": "run 1 = T-10 apply (exit 0). run 2 exit 0, 74 commented, 9 drafted; comments, column types and row counts identical before/after (out/cdm01-tc28-before.json, after.json)."
+      }
+    }
+  ]
+}

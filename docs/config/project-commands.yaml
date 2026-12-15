@@ -17,3 +17,4 @@ preflight:
   - uv run python scripts/seed_commercial_ontology.py --help
   - uv run python -c "import databricks.sdk"
   - uv run python -c "import context_layer.commercial.load"
+  - uv run python -c "import context_layer.commercial.comments"

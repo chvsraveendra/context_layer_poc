@@ -3,7 +3,7 @@
 ### gold-delta-schema
 ```yaml
 produced_by: DBX-01
-consumed_by: [DBX-02]
+consumed_by: [DBX-02, CDM-01, CDM-02]
 shape:   # filled by DBX-01 PLAN; pinned to build.project() by tests/commercial/test_gold_types.py and to this text by test_gold_schema_contract.py
   location: "<catalog>.<schema>.<gold_table>"   # defaults pharma.commercial; --catalog/--schema flags, else CONTEXT_LAYER_CATALOG/CONTEXT_LAYER_SCHEMA env, else default
   tables: "one managed Delta table per ontology entity with non-null gold_table (12: 7 dims, 5 facts); none for AllFacts; created empty (0 rows) by CREATE TABLE IF NOT EXISTS ... USING DELTA"
@@ -28,7 +28,7 @@ shape:   # filled by DBX-01 PLAN; pinned to build.project() by tests/commercial/
 ### offline-added-columns
 ```yaml
 produced_by: manual, added to pharma.commercial in Databricks outside DBX-01 (not in gold_types.py or the ontology)
-consumed_by: [DBX-02]
+consumed_by: [DBX-02, CDM-01]
 verified: discover-schema on profile lifesciences, 2026-12-14
 types_authority: workspace (user-confirmed 2026-12-14); contract BIGINT/DOUBLE applies to DBX-01 columns only
 mapping_home: ontology/commercial/offline_columns.json (DBX-02-owned; not in build.project() or gold_types.py)
@@ -49,4 +49,28 @@ source_mapping:   # workbook sheet: Source_Column -> target column
   Caremark Sample: "Synthetic_NDC -> synthetic_ndc, PA_Required -> pa_required, Illustrative_Rebate_USD -> illustrative_rebate_usd, Utilization_Units -> utilization_units"
 unmapped_in_workspace: none   # every workbook data column has a target column in a gold table
 note: "synthetic_ndc is on commercial_product, commercial_claims_fact and commercial_coverage_fact. DBX-02 must load the claims columns, brand_name on the rebate and Rx facts, and the coverage columns."
+```
+
+### commercial-domain
+```yaml
+produced_by: CDM-02
+consumed_by: [CDM-03]
+shape:   # sketch; CDM-02 fills at plan time
+  domain: "Commercial"
+  scope: "schema pharma.commercial and its 12 gold tables carry tag domain=Commercial"
+  definition_file: "versioned domain definition (name, description, member tables, owner); path set by CDM-02"
+  page_registration: "business pages register to the domain by domain name"
+  tag: "UC tag domain=Commercial on schema pharma.commercial and each of the 12 gold tables (user-resolved; not a catalog, not a Genie space)"
+```
+
+### business-page
+```yaml
+produced_by: CDM-03
+consumed_by: [CDM-04]
+shape:   # sketch; CDM-03 fills at plan time
+  identity: "one versioned page file per Integration Rules row, page_id = rule id (R01-R12); 12 pages, not grouped by area"
+  fields: "rule_id, area, rule, rationale, applies_to (tables/columns), domain, status, certification{reviewer, date, decision, reason}"
+  status: "draft | certified (certified -> draft on edit; rejection returns to draft with reason)"
+  written_by: "CDM-03 writes status=draft only; only CDM-04 (human-invoked CLI) may set certified; no agent may"
+  certification_record: "reviewer, date, decision written to the page file itself"
 ```

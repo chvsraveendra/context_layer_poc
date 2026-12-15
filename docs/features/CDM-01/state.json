@@ -1,0 +1,151 @@
+{
+  "story": "validated",
+  "story_priority": "P1",
+  "story_independent_test": true,
+  "research": "complete",
+  "research_verdict": "GO-WITH-CONDITIONS",
+  "rtm_source_sha": "2840f7205127",
+  "tracker_story": null,
+  "tracker_research": null,
+  "prd": "complete",
+  "design": "n/a",
+  "design_artifact": "docs/features/CDM-01/DESIGN.md",
+  "design_provider": "none",
+  "design_iteration": 0,
+  "gate": "APPROVE",
+  "phase": "review",
+  "needs_clarification_count": 0,
+  "last_updated": "2026-12-15T09:54:37+00:00",
+  "tasks": {
+    "file": "docs/features/CDM-01/tasks.json"
+  },
+  "decisions": {
+    "file": "docs/features/CDM-01/DECISIONS.md"
+  },
+  "data_design": {
+    "file": "docs/features/CDM-01/DATA-DESIGN.md"
+  },
+  "plan_validation": "PASS",
+  "plan_validation_rounds": 1,
+  "plan": "complete",
+  "pending_carry_forward": [
+    {
+      "item_id": "R1-privilege-check-unverified",
+      "kind": "risk",
+      "reason": "Privilege check untested for a no-MODIFY identity and table ownership unverified (SPIKE.md TC-26 PARTIAL) - closed by live --preflight-only run (T-09) before first real apply",
+      "owner": "project owner",
+      "added_at": "2026-12-15T09:10:00+00:00",
+      "added_by": "plan-implementation/03-tasks (risk flagged)",
+      "resolved_at": null,
+      "evidence": null
+    },
+    {
+      "item_id": "CDM-01-TC-28",
+      "kind": "test_case",
+      "reason": "Manual TC - live double run; only first apply recorded, second run unchanged not evidenced live",
+      "owner": "project owner",
+      "added_at": "2026-12-15T10:02:00+00:00",
+      "added_by": "validate-feature/05-report (manual TC pending)",
+      "resolved_at": null,
+      "evidence": null
+    }
+  ],
+  "impl_evidence": {
+    "session_ended_at": "2026-12-15T09:20:33+00:00",
+    "rounds": 1,
+    "checks": {
+      "typecheck": {
+        "status": "PASS",
+        "source": "project-commands.yaml typecheck:",
+        "command": "uv run mypy",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-01/evidence/typecheck.log",
+        "flag_id": null,
+        "ran_at": "2026-12-15T09:20:33+00:00"
+      },
+      "unit_tests": {
+        "status": "PASS",
+        "source": "project-commands.yaml test_unit:",
+        "command": "uv run pytest tests/commercial",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-01/evidence/unit-tests.log",
+        "flag_id": null,
+        "ran_at": "2026-12-15T09:20:33+00:00"
+      },
+      "lint": {
+        "status": "PASS",
+        "source": "project-commands.yaml lint:",
+        "command": "uv run ruff check . ; uv run ruff format --check .",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-01/evidence/lint.log",
+        "flag_id": null,
+        "ran_at": "2026-12-15T09:20:33+00:00"
+      },
+      "runtime": {
+        "status": "PASS",
+        "source": "CLI boot check (no stack-smoke service; live apply/preflight recorded in tasks.json T-09/T-10)",
+        "command": null,
+        "exit_code": null,
+        "evidence_path": null,
+        "flag_id": null,
+        "ran_at": "2026-12-15T09:20:33+00:00",
+        "stacks": [
+          {
+            "stack": "context-layer-comments",
+            "status": "PASS",
+            "command": "uv run context-layer-comments --help; uv run python -c \"import context_layer.commercial.comments\"",
+            "exit_code": 0,
+            "evidence_path": "docs/features/CDM-01/evidence/runtime-comments-cli.log",
+            "boot_log_scan": "clean"
+          }
+        ]
+      },
+      "compile": {
+        "status": "PASS",
+        "source": "project-commands.yaml build: (scoped: python -m compileall -q src tests)",
+        "command": "python -m compileall -q src tests",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-01/evidence/compile.log",
+        "flag_id": null,
+        "ran_at": "2026-12-15T09:20:33+00:00"
+      },
+      "design_check": {
+        "status": "N/A",
+        "source": "project-commands.yaml design_check:",
+        "command": null,
+        "exit_code": null,
+        "evidence_path": null,
+        "flag_id": "AF-CDM01-15",
+        "ran_at": null,
+        "reason": "backend only, no frontend; accepted-N/A (flag reported to orchestrator)"
+      }
+    }
+  },
+  "agent_flags": [
+    {
+      "flag_id": "AF-CDM01-15",
+      "kind": "evidence-na",
+      "title": "design dimension N/A (backend only)",
+      "status": "accept",
+      "triaged_at": "2026-12-15T09:21:18Z"
+    },
+    {
+      "flag_id": "AF-CDM01-16",
+      "kind": "evidence-scope",
+      "title": "uv build not run; scoped compileall used",
+      "status": "accept",
+      "triaged_at": "2026-12-15T09:21:18Z"
+    },
+    {
+      "flag_id": "AF-CDM01-17",
+      "kind": "evidence-runtime",
+      "title": "CLI boot check as runtime evidence",
+      "status": "accept",
+      "triaged_at": "2026-12-15T09:21:18Z"
+    }
+  ],
+  "validation": "partial",
+  "validation_summary": "2026-12-15 P=26/28 in 1 round(s)",
+  "review": "PASS",
+  "review_report": "docs/features/CDM-01/REVIEW.md"
+}

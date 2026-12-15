@@ -1,0 +1,71 @@
+{
+  "story_id": "CDM-01",
+  "layer": "performance",
+  "test_cases": [
+    {
+      "id": "CDM-01-TC-21",
+      "title": "Apply stays within the spike-set budget (statement count and timing model)",
+      "type": "performance",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-NFR-performance",
+      "given": "a Warehouse stand-in that injects the spike-measured ALTER round-trip and cold-start latency",
+      "when": "comments.main runs the full 74-column apply",
+      "then": "total apply time <= <SPIKE_BUDGET_S> seconds (placeholder, set-by-spike; hard upper bound 120 s) and statement count equals the spike-chosen granularity (12 per-table or 74 per-column)",
+      "objective": "Verify the apply fits the budget once the spike (TC-27) fixes it; guards against regressions in statement count and retry overhead. Not a live measurement.",
+      "preconditions": [
+        "Spike TC-27 complete and measured values recorded in docs/features/CDM-01/DECISIONS.md",
+        "Fake Warehouse sleeps for <SPIKE_ALTER_RTT_S> per statement and <SPIKE_COLD_START_S> on ensure_running (virtual clock)"
+      ],
+      "test_data": {
+        "budget_s": "<SPIKE_BUDGET_S>",
+        "budget_source": "set-by-spike",
+        "upper_bound_s": 120,
+        "alter_rtt_s": "<SPIKE_ALTER_RTT_S>",
+        "cold_start_s": "<SPIKE_COLD_START_S>",
+        "statement_granularity": "<SPIKE_GRANULARITY: per-table=12 | per-column=74>",
+        "comment_targets": 74
+      },
+      "steps": [
+        "Configure the fake Warehouse with spike latencies on a virtual clock",
+        "Run comments.main(argv)",
+        "Read total virtual elapsed time and ALTER statement count"
+      ],
+      "expected_results": [
+        "Elapsed <= <SPIKE_BUDGET_S> s and never above 120 s",
+        "ALTER statement count == 12 when multi-clause ALTER is supported, else 74",
+        "No statement exceeds the 60 s timeout; no retries on the happy path"
+      ],
+      "tags": [
+        "performance",
+        "set-by-spike",
+        "budget-placeholder"
+      ],
+      "flow_path": "tests/commercial/test_comments_perf.py",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "budget": {
+          "target": "apply <= 120 s (APPLY_BUDGET_S, D-03)",
+          "measured": "virtual-clock model 106.5 s (pass); live apply 201.2 s (T-10)",
+          "budget_pass": false
+        }
+      }
+    }
+  ]
+}
