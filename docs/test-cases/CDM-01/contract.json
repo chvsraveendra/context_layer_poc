@@ -1,0 +1,127 @@
+{
+  "story_id": "CDM-01",
+  "layer": "contract",
+  "test_cases": [
+    {
+      "id": "CDM-01-TC-24",
+      "title": "ALTERs live only in comments.py; load.py statement set unchanged; seams reused",
+      "type": "contract",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-FR-3",
+      "given": "the committed load.py, deploy.py and new comments.py",
+      "when": "the module contracts are inspected",
+      "then": "load.py emits only TRUNCATE and INSERT, comments.py imports (not copies) Warehouse, with_retry, backoff_delay, validate_identifier, resolve_settings and sql_literal, and no new EXIT_* constant is defined",
+      "objective": "Verify ADR-0005 and the seam-reuse constraint.",
+      "preconditions": [
+        "Repository at the implementation commit"
+      ],
+      "test_data": {
+        "load_py": "src/context_layer/commercial/load.py",
+        "reused": [
+          "Warehouse",
+          "with_retry",
+          "backoff_delay",
+          "validate_identifier",
+          "resolve_settings",
+          "sql_literal"
+        ]
+      },
+      "steps": [
+        "Run load.py statement generation against a fake Warehouse and collect statement verbs",
+        "Search load.py source for ALTER",
+        "Assert comments.<name> is the same object as deploy.<name> / load.sql_literal for each reused name",
+        "List comments.EXIT_* names"
+      ],
+      "expected_results": [
+        "Verbs from load.py are only TRUNCATE and INSERT; no ALTER in load.py",
+        "Identity holds for every reused name",
+        "comments.py defines no EXIT_* value outside 0, 1, 3, 4 already in deploy.py"
+      ],
+      "tags": [
+        "ADR-0005",
+        "reuse",
+        "regression"
+      ],
+      "flow_path": "tests/commercial/test_comments_contract.py::test_tc24",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-25",
+      "title": "README documents the grant, flags, exit codes and rerun-after-rebuild rule",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-01-FR-6",
+      "given": "the README.md at the implementation commit",
+      "when": "its comment-apply section is parsed",
+      "then": "it states apply must be rerun after DROP or CREATE OR REPLACE, that TRUNCATE does not require it, that a fresh override target holds no comments, and names the required grant (MODIFY or ownership), flags, env vars and exit codes",
+      "objective": "Verify operational documentation obligations (C-1, C-5).",
+      "preconditions": [
+        "README.md contains a comment-apply section"
+      ],
+      "test_data": {
+        "required_phrases": [
+          "DROP",
+          "CREATE OR REPLACE",
+          "TRUNCATE",
+          "MODIFY",
+          "--catalog",
+          "--schema"
+        ]
+      },
+      "steps": [
+        "Extract the comment-apply section of README.md",
+        "Assert each required phrase is present",
+        "Assert exit codes 0, 1, 3, 4 are described"
+      ],
+      "expected_results": [
+        "All required phrases present",
+        "Rerun-after-rebuild rule and fresh-target statement present",
+        "Exit codes documented"
+      ],
+      "tags": [
+        "documentation",
+        "README"
+      ],
+      "flow_path": "tests/commercial/test_comments_contract.py::test_tc25",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    }
+  ]
+}

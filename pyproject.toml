@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
+context-layer-comments = "context_layer.commercial.comments:main"
 context-layer-build = "context_layer.commercial.build:main"
 context-layer-deploy = "context_layer.commercial.deploy:main"
 context-layer-load = "context_layer.commercial.load:main"
