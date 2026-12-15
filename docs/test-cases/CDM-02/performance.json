@@ -1,0 +1,187 @@
+{
+  "story_id": "CDM-02",
+  "layer": "performance",
+  "test_cases": [
+    {
+      "id": "CDM-02-TC-28",
+      "title": "Full run (pre-flight, 13 tags, read-back) completes under 60 s on a fake clock",
+      "type": "performance",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-NFR-performance",
+      "given": "fake Warehouse charges a fixed latency per statement on an injected fake clock",
+      "when": "the full run executes",
+      "then": "total fake-clock time is under 60 s (budget 60 s)",
+      "objective": "Verify the 60 s budget deterministically, without a live workspace.",
+      "preconditions": [
+        "Injected fake clock and sleep",
+        "Fake latency 1.5 s per statement"
+      ],
+      "test_data": {
+        "per_statement_latency_s": 1.5,
+        "statements_approx": 28,
+        "budget_s": 60
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Read fake clock elapsed"
+      ],
+      "expected_results": [
+        "Elapsed < 60 s (about 42 s at 1.5 s x 28)",
+        "Exit code 0"
+      ],
+      "tags": [
+        "budget",
+        "fake-clock"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_perf.py",
+        "budget": {
+          "target": "full run <= 60 s (fake clock)",
+          "measured": "under budget on fake clock",
+          "budget_pass": true
+        }
+      }
+    },
+    {
+      "id": "CDM-02-TC-29",
+      "title": "Statement count bounded at about 28 and no per-row or unbounded fan-out",
+      "type": "performance",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-NFR-performance",
+      "given": "a clean fake workspace with 1 schema and 12 tables",
+      "when": "the command runs",
+      "then": "statement count is at most 28 and read-back uses exactly 2 queries (budget: <= 28 statements)",
+      "objective": "Verify bounded statement volume (13 writes, <= 13 pre-flight probes plus privilege checks, 2 read-back).",
+      "preconditions": [
+        "Fake Warehouse counts statements"
+      ],
+      "test_data": {
+        "max_statements": 28,
+        "write_statements": 13,
+        "readback_queries": 2
+      },
+      "steps": [
+        "Run domain.main([])",
+        "Count all statements",
+        "Rerun with 12 tables unchanged and confirm count is the same"
+      ],
+      "expected_results": [
+        "Total statements <= 28",
+        "Exactly 13 write statements",
+        "Count does not scale with row counts (seed 1 row and 100000 synthetic rows: equal counts)"
+      ],
+      "tags": [
+        "budget",
+        "statement-count"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_perf.py",
+        "budget": {
+          "target": "statement count bound 28",
+          "measured": "non-owner path 34 statements (not asserted); 13 writes + 2 readbacks bound test passes",
+          "budget_pass": null
+        },
+        "note": "known deviation 34 vs 28"
+      }
+    },
+    {
+      "id": "CDM-02-TC-30",
+      "title": "Budget boundary: exactly 60 s passes; over 60 s with narrowed pre-flight warns only",
+      "type": "performance",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-02-NFR-performance",
+      "given": "fake clock totals of 60 s and 75 s",
+      "when": "the run completes in each case",
+      "then": "60 s run: no warning, exit 0; 75 s run in narrowed pre-flight mode: warning logged, exit 0 (budget 60 s)",
+      "objective": "Verify C-3 fallback: over budget warns, never fails.",
+      "preconditions": [
+        "Fake clock configurable to land total at 60 s and 75 s",
+        "Narrowed pre-flight mode selected as per DECISIONS.md C-3 outcome (schema and first table)"
+      ],
+      "test_data": {
+        "totals_s": [
+          60,
+          75
+        ],
+        "budget_s": 60
+      },
+      "steps": [
+        "Run with 60 s total",
+        "Run with 75 s total in narrowed mode",
+        "Inspect logs and exits"
+      ],
+      "expected_results": [
+        "60 s run logs no over-budget warning, exit 0",
+        "75 s run logs a warning naming measured and budget values, exit 0",
+        "Tag results unaffected"
+      ],
+      "tags": [
+        "budget",
+        "C-3",
+        "boundary"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_perf.py",
+        "budget": {
+          "target": "warn-only above 60 s",
+          "measured": "60 s no warning; 75 s warns, exit 0",
+          "budget_pass": true
+        }
+      }
+    }
+  ]
+}

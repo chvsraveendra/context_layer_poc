@@ -112,6 +112,74 @@ by deploy. Add each column to its table manually first. Before any write the loa
 | 3 | A statement failed (stops at the first failure), or a table's row count did not match after load (every mismatched table is reported). |
 | 4 | Warehouse did not reach RUNNING within the start-up timeout, or could not be started |
 
+## Apply column comments
+
+```bash
+uv run context-layer-comments --profile <cli-profile> --warehouse-id <id> --workbook <path/to.xlsx>
+```
+
+Run the deploy and load first. Sets a Unity Catalog comment on every gold column (the 64 deployed
+columns plus the 10 offline columns): 65 from the workbook Data Dictionary and 9 drafted. Drafted
+comments start with `[DRAFT - needs review]`; the data steward reviews them in the printed report,
+then replaces the draft text in `ontology/commercial/column_comments.json` and reruns. Patient
+identifier columns are never commented.
+
+It takes every deploy flag and env var in the deploy table above, including `--catalog` and
+`--schema`, plus `--workbook` (default `data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx`)
+and `--preflight-only`. `--help` does not list `--workbook` or `--preflight-only`. Settings, auth
+and timeouts behave as for deploy.
+
+Required grant: the identity needs `MODIFY` on each of the 12 gold tables, or must own them. Before
+any comment is written the run re-sets one column's current comment on each table. If any table is
+denied, the report names every denied table and the run exits 3 with nothing written.
+`--preflight-only` runs every step through this check, prints the report and writes no planned
+comment: exit 0 if all 12 tables are modifiable, 3 if not.
+
+After the writes, one `information_schema.columns` query reads every comment back. The run passes
+only if each stored comment equals the planned one. Every run reissues all statements, so reruns are
+safe and converge.
+
+Rerun apply after any `DROP` or `CREATE OR REPLACE` of a gold table: the recreated table holds no
+comments. `TRUNCATE` (used by the load) keeps comments and does not require a rerun. A fresh
+`--catalog` or `--schema` override target holds no comments until apply runs against it.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | All planned comments applied and read back (or `--preflight-only`: all tables modifiable) |
+| 1 | Configuration error: missing or invalid setting, unreadable workbook or ontology, dictionary column unmapped or unmatched, target column missing, comment over 64,000 characters. Nothing was written. |
+| 3 | A statement failed (stops at the first failure), a table is denied `MODIFY`, or read-back did not match. Denied tables and mismatches are listed in the report. |
+| 4 | Warehouse did not reach RUNNING within the start-up timeout, or could not be started |
+
+## Domain command
+
+```bash
+uv run context-layer-domain --profile <cli-profile> --warehouse-id <id>
+```
+
+Run the deploy first. Tags the schema and its 12 gold tables with `domain=Commercial`, read from
+`domains/commercial.json` (domain owner: Oleg Zabolotsky). Every run reissues all tags, so reruns are
+safe and converge.
+
+It takes every deploy flag and env var in the deploy table above, including `--catalog`,
+`--schema` and `--config`, plus `--definition` (default `domains/commercial.json`). Settings, auth
+and timeouts behave as for deploy.
+
+Required grant: the identity needs to own each object, or hold `APPLY TAG` on each object plus
+`USE SCHEMA` on the schema. A grant to a group only is denied (fails closed). Before any tag is
+written the run checks every object; a denial exits 3 with nothing written.
+
+After the writes, every tag is read back; the run passes only if each stored value is `Commercial`.
+
+Rerun after any `DROP` or `CREATE OR REPLACE` of a gold table: the recreated table holds no tags.
+`OPTIMIZE` and overwrite keep tags (`docs/features/CDM-02/SPIKE.md`), so they need no extra rerun.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | All tags applied and read back |
+| 1 | Configuration error: missing or invalid setting, unreadable ontology, or definition name or member mismatch. Nothing was connected or written. |
+| 3 | A statement failed, a privilege is denied, a tag conflicts, a gold table is missing, or read-back failed or did not match |
+| 4 | Warehouse did not reach RUNNING within the start-up timeout, or could not be started |
+
 ## Layout
 
 | Path | Purpose |

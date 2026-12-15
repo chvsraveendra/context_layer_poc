@@ -1,0 +1,56 @@
+{
+  "story_id": "CDM-02",
+  "layer": "manual",
+  "test_cases": [
+    {
+      "id": "CDM-02-TC-36", "title": "Live tag spike on a scratch table (C-1)", "type": "integration", "category": "positive", "automatable": false, "priority": "Must", "requirement_id": "CDM-02-FR-2",
+      "given": "a scratch Delta table in a live workspace, not a gold table", "when": "ALTER ... SET TAGS is run and the table is then OPTIMIZEd and overwritten", "then": "syntax, key/value rules, idempotent re-set, persistence and absence of a data commit are verified and recorded in SPIKE.md",
+      "objective": "Needs a live Databricks workspace; no offline fake can verify real UC tag behaviour. Fixes the syntax the SQL builder uses.",
+      "preconditions": ["Live workspace, SQL warehouse, scratch table with synthetic rows", "Identity with APPLY TAG"],
+      "test_data": {"table": "<catalog>.<scratch_schema>.tag_spike", "tag": "domain=Commercial", "invalid_probes": ["key with '.'", "value with '='", "value over 1000 chars"]},
+      "steps": ["Run ALTER TABLE ... SET TAGS ('domain' = 'Commercial') and ALTER SCHEMA equivalent", "Read back from information_schema.table_tags", "Re-run the same statement", "Run DESCRIBE HISTORY and note commits before and after tagging", "Run OPTIMIZE and read tags", "Overwrite the table (CREATE OR REPLACE) and read tags", "Try the invalid key/value probes", "Record syntax, rules, results in docs/features/CDM-02/SPIKE.md and docs/specs/databricks/verified-facts.md"],
+      "expected_results": ["Verified syntax recorded", "Re-set produces no change", "DESCRIBE HISTORY shows no data commit from tagging; any data commit blocks apply and escalates", "Persistence across OPTIMIZE and overwrite recorded, feeding the README rerun rule", "Invalid probes rejected with observed errors recorded"],
+      "tags": ["live", "spike", "C-1"], "last_run": null
+    },
+    {
+      "id": "CDM-02-TC-37", "title": "Live denial test with an identity lacking APPLY TAG / USE SCHEMA (C-2)", "type": "security", "category": "negative", "automatable": false, "priority": "Must", "requirement_id": "CDM-02-FR-3",
+      "given": "a live identity without APPLY TAG (and a second without USE SCHEMA)", "when": "the command runs against pharma.commercial", "then": "exit 3 and zero tags written",
+      "objective": "Needs a live workspace and a real restricted identity; the offline fake cannot prove actual UC denial behaviour or that the probe leaves no tag.",
+      "preconditions": ["Restricted principal configured by profile name <RESTRICTED_PROFILE>", "Schema untagged or tagged state recorded beforehand"],
+      "test_data": {"profile": "<RESTRICTED_PROFILE>"},
+      "steps": ["Record current tags on schema and 12 tables", "Run context-layer-domain with the restricted profile", "Note exit code and report", "Re-read tags from information_schema", "Repeat with identity lacking USE SCHEMA", "Save evidence to SPIKE.md"],
+      "expected_results": ["Exit code 3 in both runs", "Report names object and denied privilege", "Tags identical to the recorded state (nothing written, no probe residue)", "Evidence in SPIKE.md"],
+      "tags": ["live", "denial", "C-2"], "last_run": null
+    },
+    {
+      "id": "CDM-02-TC-38", "title": "Measured live tagging run against the 60 s budget (C-3)", "type": "performance", "category": "boundary", "automatable": false, "priority": "Must", "requirement_id": "CDM-02-FR-7",
+      "given": "a live workspace with the 12 gold tables", "when": "the first full tagging run executes", "then": "wall-clock, statement count and per-statement latency are recorded; measured value vs 60 s budget and the C-3 decision are logged",
+      "objective": "Needs real warehouse latency (cold start, round trips); a fake clock cannot measure it.",
+      "preconditions": ["Live workspace, warehouse running or startable", "Spike and denial tests done"],
+      "test_data": {"budget_s": 60, "expected_statements": 28},
+      "steps": ["Run context-layer-domain with timing", "Capture per-statement latency from logs", "Record totals in SPIKE.md", "Record the measured value and decision (full pre-flight, or narrowed to schema + first table) in DECISIONS.md before plan approval"],
+      "expected_results": ["Wall-clock, count and latencies in SPIKE.md", "DECISIONS.md has measured value and chosen option", "If over 60 s, narrowed pre-flight chosen and over-budget is warning-only"],
+      "tags": ["live", "measurement", "C-3"], "last_run": null
+    },
+    {
+      "id": "CDM-02-TC-39", "title": "Live conflicting pre-existing domain tag is reported, not overwritten (C-4)", "type": "integration", "category": "negative", "automatable": false, "priority": "Must", "requirement_id": "CDM-02-AC-4",
+      "given": "a live gold table tagged domain=<OtherValue> beforehand (set on a non-production copy or reverted afterwards)", "when": "the command runs", "then": "exit 3 names the object and existing value; the existing tag is unchanged and no other object is tagged",
+      "objective": "Needs real information_schema tag views to confirm the conflict query shape works live.",
+      "preconditions": ["Live workspace; one table pre-tagged domain=Finance", "Record all tags"],
+      "test_data": {"existing_value": "Finance"},
+      "steps": ["Run context-layer-domain", "Note exit code and report", "Read tags on all 13 objects", "Remove the temporary Finance tag after the test and rerun to confirm 13 of 13"],
+      "expected_results": ["Exit code 3", "Report names table and Finance", "Finance tag unchanged, no object newly tagged", "After cleanup, rerun exits 0 with 13 of 13"],
+      "tags": ["live", "conflict", "C-4"], "last_run": null
+    },
+    {
+      "id": "CDM-02-TC-40", "title": "Two live runs; Catalog Explorer shows domain=Commercial on schema and 12 tables", "type": "e2e", "category": "positive", "automatable": false, "priority": "Must", "requirement_id": "CDM-02-AC-1",
+      "given": "live workspace with the DBX-01 schema and 12 tables", "when": "the command is run twice and Catalog Explorer is inspected", "then": "both runs exit 0, second reports 13 of 13 unchanged, and the UI shows domain=Commercial on all 13 objects",
+      "objective": "Needs a human viewing Catalog Explorer in a real workspace (story Manual test mapping, rollout success signal).",
+      "preconditions": ["Live workspace; checks C-1..C-4 completed", "Identity with APPLY TAG and USE SCHEMA"],
+      "test_data": {"runs": 2},
+      "steps": ["Run context-layer-domain", "Open Catalog Explorer for pharma.commercial and read Tags", "Open each of 12 tables and read Tags", "Run the command a second time and compare output"],
+      "expected_results": ["Both runs exit 0", "Second run reports tagged 13 of 13 with no change", "Schema and all 12 tables show domain=Commercial exactly once", "Row counts unchanged"],
+      "tags": ["live", "double-run", "rollout"], "last_run": null
+    }
+  ]
+}

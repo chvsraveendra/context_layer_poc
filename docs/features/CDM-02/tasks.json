@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "story_id": "CDM-02",
+  "generated_by": "arh-plan-implementation",
+  "generated_at": "2026-12-15T11:00:00Z",
+  "file_plan": {
+    "F-01": {
+      "action": "create",
+      "path": "domains/commercial.json",
+      "reason": "definition: name Commercial, description, owner Oleg Zabolotsky, 12 member_tables in ontology order (FR-1, C-6)"
+    },
+    "F-02": {
+      "action": "modify",
+      "path": "docs/requirements/data.md",
+      "reason": "commercial-domain shape filled at plan time (C-5); T-02 re-verifies path and tag rules after the spike"
+    },
+    "F-03": {
+      "action": "create",
+      "path": "src/context_layer/commercial/domain.py",
+      "reason": "definition read/validate, tag SQL, pre-flight, apply, read-back gate, main (D-01..D-06); imports the DBX seam, edits none"
+    },
+    "F-04": {
+      "action": "create",
+      "path": "tests/commercial/domain_fakes.py",
+      "reason": "recording fake LoadWarehouse: tags store, information_schema tag views, APPLY TAG/USE SCHEMA denial, conflicting tags, virtual clock latency"
+    },
+    "F-05": {
+      "action": "create",
+      "path": "tests/commercial/test_domain_plan.py",
+      "reason": "definition validation, member match, tag SQL form, owner non-empty: TC-14..17"
+    },
+    "F-06": {
+      "action": "create",
+      "path": "tests/commercial/test_domain_preflight.py",
+      "reason": "fail-closed pre-flight: conflicts, missing table, denials, zero writes: TC-07..11"
+    },
+    "F-07": {
+      "action": "create",
+      "path": "tests/commercial/test_domain.py",
+      "reason": "main()-level tests against the fake: TC-01..06, 12, 13, 18..23"
+    },
+    "F-08": {
+      "action": "modify",
+      "path": "pyproject.toml",
+      "reason": "add context-layer-domain to [project.scripts] (registration site for F-03); no new dependency"
+    },
+    "F-09": {
+      "action": "modify",
+      "path": "docs/config/project-commands.yaml",
+      "reason": "append preflight import check for context_layer.commercial.domain"
+    },
+    "F-10": {
+      "action": "create",
+      "path": "tests/commercial/test_domain_security.py",
+      "reason": "injection and credential-leak tests: TC-24..27"
+    },
+    "F-11": {
+      "action": "create",
+      "path": "tests/commercial/test_domain_perf.py",
+      "reason": "fake-clock budget, statement count, boundary and warn-only: TC-28..30"
+    },
+    "F-12": {
+      "action": "create",
+      "path": "tests/commercial/test_domain_contract.py",
+      "reason": "definition fields, data.md path, protected files, entry points, README: TC-31..35"
+    },
+    "F-13": {
+      "action": "modify",
+      "path": "README.md",
+      "reason": "section for the domain command: flags, env vars, privileges, definition path, rerun rule, exit codes (FR-6)"
+    },
+    "F-14": {
+      "action": "create",
+      "path": "docs/features/CDM-02/SPIKE.md",
+      "reason": "live evidence: spike, denial, measured run, conflict check, double run"
+    },
+    "F-15": {
+      "action": "modify",
+      "path": "docs/specs/databricks/verified-facts.md",
+      "reason": "record verified UC tag syntax, key/value rules, persistence (C-1)"
+    },
+    "F-16": {
+      "action": "modify",
+      "path": "docs/features/CDM-02/DECISIONS.md",
+      "reason": "append measured-run entry and C-3 choice (FR-7)"
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "T-01",
+      "title": "MANUAL live tag spike on a scratch table (C-1, TC-36): syntax, key/value rules, idempotent re-set, OPTIMIZE and overwrite persistence, no DESCRIBE HISTORY data commit, tag-view column shape, privilege-check method, per-statement latency",
+      "complexity": "M",
+      "predecessors": [],
+      "files": [
+        "F-14",
+        "F-15"
+      ],
+      "ac_refs": [
+        "CDM-02-FR-2",
+        "CDM-02-FR-3",
+        "CDM-02-AC-1"
+      ],
+      "risk_refs": [
+        "R-01",
+        "R-05",
+        "R-08"
+      ],
+      "notes": "MANUAL. Needs user go-ahead before any write to the workspace. Writes only to a scratch schema, never a pharma.commercial object (D-02); drop it afterwards. Fixes the tag syntax and the pre-flight privilege method; a data commit blocks apply and escalates.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "docs/features/CDM-02/SPIKE.md"
+      ],
+      "reason": "Spike run; privilege method open for T-04/T-10"
+    },
+    {
+      "task_id": "T-02",
+      "title": "Create domains/commercial.json; re-verify data.md commercial-domain path and tag rules against the spike",
+      "complexity": "S",
+      "predecessors": [
+        "T-01"
+      ],
+      "files": [
+        "F-01",
+        "F-02"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-2",
+        "CDM-02-AC-6",
+        "CDM-02-FR-1"
+      ],
+      "risk_refs": [
+        "R-07"
+      ],
+      "notes": "Fields exactly name, description, owner, member_tables; members equal deploy.table_names order. Owner Oleg Zabolotsky (C-6). Not under ontology/commercial/.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "domains/commercial.json"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-03",
+      "title": "domain.py part 1: constants, definition read/validate against ontology, tag SQL builder, report text; fakes and plan tests",
+      "complexity": "M",
+      "predecessors": [
+        "T-01",
+        "T-02"
+      ],
+      "files": [
+        "F-03",
+        "F-04",
+        "F-05"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-2",
+        "CDM-02-AC-5",
+        "CDM-02-AC-6",
+        "CDM-02-FR-1",
+        "CDM-02-FR-2"
+      ],
+      "risk_refs": [
+        "R-03"
+      ],
+      "notes": "Written against the spike-verified syntax only. Name regex per D-05 (spike rule wins if narrower); extra and missing tables named; exit 1 before connecting; --definition flag. Tests TC-14..17 and owner non-empty.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "src/context_layer/commercial/domain.py",
+        "tests/commercial/domain_fakes.py",
+        "tests/commercial/test_domain_plan.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-04",
+      "title": "domain.py part 2: fail-closed pre-flight (missing table, two conflict reads, per-object privilege check by spike method); fake denial and conflict tests",
+      "complexity": "M",
+      "predecessors": [
+        "T-03"
+      ],
+      "files": [
+        "F-03",
+        "F-04",
+        "F-06"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-1",
+        "CDM-02-AC-4",
+        "CDM-02-AC-8",
+        "CDM-02-FR-3"
+      ],
+      "risk_refs": [
+        "R-01",
+        "R-04",
+        "R-06"
+      ],
+      "notes": "Collects all denials and conflicts, exit 3, zero domain statements; no probe residue; no override flag (D-03). Tests TC-07..11. Must land before any task writes to a gold object.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "src/context_layer/commercial/domain.py",
+        "tests/commercial/domain_fakes.py",
+        "tests/commercial/test_domain_preflight.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-05",
+      "title": "domain.py part 3: apply loop with retry, read-back gate, exit codes, per-object log lines, budget warning, main; main-level tests",
+      "complexity": "M",
+      "predecessors": [
+        "T-04"
+      ],
+      "files": [
+        "F-03",
+        "F-04",
+        "F-07"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-1",
+        "CDM-02-AC-3",
+        "CDM-02-AC-4",
+        "CDM-02-AC-5",
+        "CDM-02-AC-7",
+        "CDM-02-AC-8",
+        "CDM-02-FR-2",
+        "CDM-02-FR-4",
+        "CDM-02-FR-5"
+      ],
+      "risk_refs": [
+        "R-02",
+        "R-09"
+      ],
+      "notes": "Schema first then tables in definition order, one statement each; stop at first failed statement; read-back is the gate (D-06); budget over 60 s logs a warning only (D-04). Tests TC-01..06, 12, 13, 18..23.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "src/context_layer/commercial/domain.py",
+        "tests/commercial/domain_fakes.py",
+        "tests/commercial/test_domain.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-06",
+      "title": "Register context-layer-domain script and add preflight import check",
+      "complexity": "S",
+      "predecessors": [
+        "T-05"
+      ],
+      "files": [
+        "F-08",
+        "F-09"
+      ],
+      "ac_refs": [
+        "CDM-02-FR-5"
+      ],
+      "risk_refs": [],
+      "notes": "pyproject.toml [project.scripts] entry; project-commands.yaml preflight line: uv run python -c \"import context_layer.commercial.domain\".",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "pyproject.toml",
+        "docs/config/project-commands.yaml"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-07",
+      "title": "Security and performance tests: injection, credential leak, fake-clock budget, statement count, boundary",
+      "complexity": "M",
+      "predecessors": [
+        "T-05"
+      ],
+      "files": [
+        "F-10",
+        "F-11"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-8",
+        "CDM-02-AC-9",
+        "CDM-02-FR-5"
+      ],
+      "risk_refs": [
+        "R-02",
+        "R-03"
+      ],
+      "notes": "TC-24..30. Fake clock only; no sleeping.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "tests/commercial/test_domain_security.py",
+        "tests/commercial/test_domain_perf.py"
+      ],
+      "reason": "Risk for T-11: non-owner path = 34 statements (>28) ~92 s at measured 2.7 s/statement, over 60 s budget"
+    },
+    {
+      "task_id": "T-08",
+      "title": "Contract tests: definition fields and git tracking, data.md path equals constant, protected files untouched, entry points, README content",
+      "complexity": "S",
+      "predecessors": [
+        "T-02",
+        "T-06",
+        "T-09"
+      ],
+      "files": [
+        "F-12"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-2",
+        "CDM-02-AC-9",
+        "CDM-02-FR-5",
+        "CDM-02-FR-6"
+      ],
+      "risk_refs": [
+        "R-07",
+        "R-09"
+      ],
+      "notes": "TC-31..35. TC-33 compares changed paths against main; skips if git or main is unavailable.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "tests/commercial/test_domain_contract.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-09",
+      "title": "docs(readme): Domain command section with flags, env vars, privileges, definition path, rerun rule, exit codes",
+      "complexity": "S",
+      "predecessors": [
+        "T-01",
+        "T-05"
+      ],
+      "files": [
+        "F-13"
+      ],
+      "ac_refs": [
+        "CDM-02-FR-6"
+      ],
+      "risk_refs": [
+        "R-05"
+      ],
+      "notes": "Rerun rule: after DROP or CREATE OR REPLACE, plus OPTIMIZE/overwrite if the spike shows tags lost. Follows the Apply column comments section layout.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "README.md"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-10",
+      "title": "MANUAL live denial test with identities lacking APPLY TAG and USE SCHEMA (C-2, TC-37)",
+      "complexity": "S",
+      "predecessors": [
+        "T-01",
+        "T-04",
+        "T-06"
+      ],
+      "files": [
+        "F-14"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-1",
+        "CDM-02-FR-3"
+      ],
+      "risk_refs": [
+        "R-01",
+        "R-06"
+      ],
+      "notes": "MANUAL. User go-ahead and restricted profile names required. Writes nothing; record tags before and after, expect exit 3 and identical tags. Runs before the first apply.",
+      "status": "deferred",
+      "completed_at": null,
+      "files_touched": [],
+      "reason": "Carried forward by user decision (option 3, 2026-12-15): no second valid identity. Live denial path untested. Note: T-11 ran before T-10 with an owner identity. Offline denial tests (T-04, T-07) cover the pre-flight; the warehouse enforces privileges per statement. Re-open when a non-owner profile exists, before any further gold write."
+    },
+    {
+      "task_id": "T-11",
+      "title": "MANUAL first live apply, measured against 60 s (C-3, FR-7, TC-38)",
+      "complexity": "S",
+      "predecessors": [
+        "T-07",
+        "T-09",
+        "T-10"
+      ],
+      "files": [
+        "F-14",
+        "F-16"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-1",
+        "CDM-02-AC-3",
+        "CDM-02-FR-7"
+      ],
+      "risk_refs": [
+        "R-02"
+      ],
+      "notes": "MANUAL. First write to gold objects; needs user go-ahead. Record wall-clock, statement count, per-statement latency in SPIKE.md and append the measured value and chosen option to DECISIONS.md.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "out/cdm02-t11-apply.log"
+      ],
+      "reason": "Live apply exit 0, 13/13 tagged, elapsed 62.4 s (over 60 s budget: warn only, D-04). Read-back verified. No data commit. T-10 (live denial) still not run."
+    },
+    {
+      "task_id": "T-12",
+      "title": "Conditional: narrow pre-flight privilege check to schema plus first table if the measured run exceeded 60 s (D-04)",
+      "complexity": "S",
+      "predecessors": [
+        "T-11"
+      ],
+      "files": [
+        "F-03",
+        "F-11"
+      ],
+      "ac_refs": [
+        "CDM-02-FR-7"
+      ],
+      "risk_refs": [
+        "R-02"
+      ],
+      "notes": "If T-11 measured at or under 60 s, close as no-op with the value as reason. Otherwise implement narrowing, keep over-budget warning-only, and add the test.",
+      "status": "skipped",
+      "completed_at": null,
+      "files_touched": [],
+      "reason": "Not needed: D-09. Full per-object pre-flight kept; budget warn-only (T-11 measured 62.4 s)."
+    },
+    {
+      "task_id": "T-13",
+      "title": "MANUAL live conflicting-tag check on a gold table (C-4, TC-39)",
+      "complexity": "S",
+      "predecessors": [
+        "T-12"
+      ],
+      "files": [
+        "F-14"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-4"
+      ],
+      "risk_refs": [
+        "R-04"
+      ],
+      "notes": "MANUAL. Needs user go-ahead. Pre-tag one gold table domain=Finance, run, expect exit 3 naming the object and value, nothing overwritten; restore domain=Commercial after.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "out/cdm02-t13-conflict.log",
+        "out/cdm02-t13-rerun.log"
+      ],
+      "reason": "Exit 3 on conflict (commercial_hcp=Finance), nothing written; restored; rerun exit 0, 13/13."
+    },
+    {
+      "task_id": "T-14",
+      "title": "MANUAL two consecutive live runs and Catalog Explorer check (TC-40)",
+      "complexity": "S",
+      "predecessors": [
+        "T-13"
+      ],
+      "files": [
+        "F-14"
+      ],
+      "ac_refs": [
+        "CDM-02-AC-1",
+        "CDM-02-AC-3",
+        "CDM-02-AC-4"
+      ],
+      "risk_refs": [],
+      "notes": "MANUAL. Needs user go-ahead. Both runs exit 0; second reports 13 of 13 unchanged; Catalog Explorer shows domain=Commercial on the schema and 12 tables. Evidence in SPIKE.md.",
+      "status": "done",
+      "completed_at": "2026-12-15",
+      "files_touched": [
+        "out/cdm02-t14-run1.log",
+        "out/cdm02-t14-run2.log",
+        "out/cdm02-t14-before.json",
+        "out/cdm02-t14-after.json"
+      ],
+      "reason": "Two live runs exit 0, 13/13 each (59 s, 61 s). Tags, schema tags, table versions and row counts unchanged. Catalog Explorer UI check not performed (API read-back used instead)."
+    }
+  ]
+}

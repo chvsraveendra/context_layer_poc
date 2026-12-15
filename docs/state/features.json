@@ -106,5 +106,131 @@
     },
     "validation": "passed",
     "review": "PASS"
+  },
+  "CDM-01": {
+    "story": "validated",
+    "story_priority": "P1",
+    "rtm_source_sha": "2840f7205127",
+    "research": "complete",
+    "research_verdict": "GO-WITH-CONDITIONS",
+    "tracker_story": null,
+    "tracker_research": null,
+    "prd": "complete",
+    "design": "n/a",
+    "gate": "APPROVE",
+    "phase": "review",
+    "last_updated": "2026-12-15T09:54:37+00:00",
+    "impl_evidence": {
+      "session_ended_at": "2026-12-15T09:20:33+00:00",
+      "rounds": 1,
+      "checks": {
+        "typecheck": {
+          "status": "PASS",
+          "source": "project-commands.yaml typecheck:",
+          "command": "uv run mypy",
+          "exit_code": 0,
+          "evidence_path": "docs/features/CDM-01/evidence/typecheck.log",
+          "flag_id": null,
+          "ran_at": "2026-12-15T09:20:33+00:00"
+        },
+        "unit_tests": {
+          "status": "PASS",
+          "source": "project-commands.yaml test_unit:",
+          "command": "uv run pytest tests/commercial",
+          "exit_code": 0,
+          "evidence_path": "docs/features/CDM-01/evidence/unit-tests.log",
+          "flag_id": null,
+          "ran_at": "2026-12-15T09:20:33+00:00"
+        },
+        "lint": {
+          "status": "PASS",
+          "source": "project-commands.yaml lint:",
+          "command": "uv run ruff check . ; uv run ruff format --check .",
+          "exit_code": 0,
+          "evidence_path": "docs/features/CDM-01/evidence/lint.log",
+          "flag_id": null,
+          "ran_at": "2026-12-15T09:20:33+00:00"
+        },
+        "runtime": {
+          "status": "PASS",
+          "source": "CLI boot check (no stack-smoke service; live apply/preflight recorded in tasks.json T-09/T-10)",
+          "command": null,
+          "exit_code": null,
+          "evidence_path": null,
+          "flag_id": null,
+          "ran_at": "2026-12-15T09:20:33+00:00",
+          "stacks": [
+            {
+              "stack": "context-layer-comments",
+              "status": "PASS",
+              "command": "uv run context-layer-comments --help; uv run python -c \"import context_layer.commercial.comments\"",
+              "exit_code": 0,
+              "evidence_path": "docs/features/CDM-01/evidence/runtime-comments-cli.log",
+              "boot_log_scan": "clean"
+            }
+          ]
+        },
+        "compile": {
+          "status": "PASS",
+          "source": "project-commands.yaml build: (scoped: python -m compileall -q src tests)",
+          "command": "python -m compileall -q src tests",
+          "exit_code": 0,
+          "evidence_path": "docs/features/CDM-01/evidence/compile.log",
+          "flag_id": null,
+          "ran_at": "2026-12-15T09:20:33+00:00"
+        },
+        "design_check": {
+          "status": "N/A",
+          "source": "project-commands.yaml design_check:",
+          "command": null,
+          "exit_code": null,
+          "evidence_path": null,
+          "flag_id": null,
+          "ran_at": null,
+          "reason": "backend only, no frontend; accepted-N/A (flag reported to orchestrator)"
+        }
+      }
+    },
+    "validation": "partial",
+    "review": "PASS"
+  },
+  "CDM-02": {
+    "story": "validated",
+    "story_priority": "P1",
+    "rtm_source_sha": "2840f7205127",
+    "research": "complete",
+    "research_verdict": "GO-WITH-CONDITIONS",
+    "tracker_story": null,
+    "tracker_research": null,
+    "prd": "complete",
+    "design": "n/a",
+    "phase": "review",
+    "last_updated": "2026-12-15T12:30:00Z",
+    "gate": "APPROVE",
+    "plan": "complete",
+    "plan_validation": "PASS",
+    "plan_validation_rounds": 1,
+    "validation": "partial",
+    "validation_summary": "2026-12-15 P=35/35 automatable (5 manual pending) in 1 round",
+    "review": "PASS",
+    "review_report": "docs/features/CDM-02/REVIEW.md"
+  },
+  "CDM-03": {
+    "story": "validated",
+    "story_priority": "P1",
+    "story_independent_test": true,
+    "needs_clarification_count": 0,
+    "rtm_source_sha": "2840f7205127",
+    "phase": "story-validated",
+    "last_updated": "2026-12-15T06:45:38Z"
+  },
+  "CDM-04": {
+    "story": "validated",
+    "story_priority": "P1",
+    "story_independent_test": true,
+    "needs_clarification_count": 0,
+    "rtm_source_sha": "2840f7205127",
+    "phase": "story-validated",
+    "last_updated": "2026-12-15T06:45:38Z"
   }
 }

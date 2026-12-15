@@ -1,0 +1,229 @@
+{
+  "story_id": "CDM-02",
+  "layer": "security",
+  "test_cases": [
+    {
+      "id": "CDM-02-TC-24",
+      "title": "SQL injection in definition name never reaches SQL",
+      "type": "security",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-NFR-security",
+      "given": "a definition file whose name is a SQL-injection payload",
+      "when": "the command loads it",
+      "then": "exit 1 and zero SQL statements are sent",
+      "objective": "Verify only the validated tag value reaches SQL.",
+      "preconditions": [
+        "Temp definition file; fake Warehouse records statements"
+      ],
+      "test_data": {
+        "name_payloads": [
+          "Commercial'); DROP TABLE pharma.commercial.x; --",
+          "Commercial' = 'x', 'owner' = 'y",
+          "Commercial\\'"
+        ]
+      },
+      "steps": [
+        "Write temp definition per payload",
+        "Run main for each",
+        "Inspect statements"
+      ],
+      "expected_results": [
+        "Exit code 1 for every payload",
+        "Zero statements recorded",
+        "Positive control: name 'Commercial' proceeds and yields the exact expected SET TAGS clause"
+      ],
+      "tags": [
+        "injection",
+        "tag-value"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_security.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-25",
+      "title": "Injection in catalog/schema override rejected by identifier validation",
+      "type": "security",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-NFR-security",
+      "given": "catalog or schema override containing quotes, backticks, semicolons or dots",
+      "when": "the command runs",
+      "then": "exit 1 before any SQL",
+      "objective": "Verify override values pass validate_identifier.",
+      "preconditions": [
+        "Fake Warehouse records statements"
+      ],
+      "test_data": {
+        "catalog": [
+          "pharma; DROP CATALOG pharma",
+          "ph`arma",
+          "a.b"
+        ],
+        "schema": [
+          "commercial' OR '1'='1",
+          "x--y"
+        ]
+      },
+      "steps": [
+        "Run main with each payload via flag",
+        "Run main with each payload via env var"
+      ],
+      "expected_results": [
+        "Exit code 1 in every case",
+        "Zero statements recorded",
+        "Positive control: pharma/commercial accepted"
+      ],
+      "tags": [
+        "injection",
+        "override"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_security.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-26",
+      "title": "Injection via member table name rejected",
+      "type": "security",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-NFR-security",
+      "given": "a definition file member_tables entry containing SQL metacharacters",
+      "when": "the command loads it",
+      "then": "exit 1 with zero SQL",
+      "objective": "Verify table identifiers are validated before use in ALTER TABLE.",
+      "preconditions": [
+        "Temp definition with a tampered member entry"
+      ],
+      "test_data": {
+        "member_payload": "dim_x; DROP TABLE pharma.commercial.dim_y"
+      },
+      "steps": [
+        "Run main with tampered definition",
+        "Inspect exit and statements"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Zero statements recorded",
+        "Report does not echo the payload as executable SQL"
+      ],
+      "tags": [
+        "injection",
+        "identifier"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_security.py"
+      }
+    },
+    {
+      "id": "CDM-02-TC-27",
+      "title": "No credential or workspace host in stdout, logs or error reports",
+      "type": "security",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-02-NFR-security",
+      "given": "sentinel token and host values supplied via env, and runs that succeed, conflict, deny and fail",
+      "when": "output is captured across all runs",
+      "then": "sentinels never appear; logs carry object name, outcome and error class only",
+      "objective": "Verify no secret leakage, including in error paths and conflict reports.",
+      "preconditions": [
+        "Env DATABRICKS_TOKEN=<SENTINEL_TOKEN>, DATABRICKS_HOST=<SENTINEL_HOST> (synthetic placeholders)",
+        "Fake Warehouse can inject errors whose message embeds the sentinels"
+      ],
+      "test_data": {
+        "scenarios": [
+          "success",
+          "conflict",
+          "denial",
+          "persistent failure with error text containing sentinel"
+        ]
+      },
+      "steps": [
+        "Run each scenario capturing stdout, stderr and log records",
+        "Search all captured text for sentinels and token-shaped strings"
+      ],
+      "expected_results": [
+        "No sentinel token or host in any capture",
+        "Failure lines show object, outcome and error class only",
+        "Conflict report shows existing tag value but no credential"
+      ],
+      "tags": [
+        "secrets",
+        "logging"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T17:41:19+05:30",
+        "duration_ms": null,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": null,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "selector": "tests/commercial/test_domain_security.py"
+      }
+    }
+  ]
+}

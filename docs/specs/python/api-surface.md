@@ -10,6 +10,8 @@
 | kind (http/rpc/cli/event/export) | identifier | handler (see file:line) | contract |
 |---|---|---|---|
 | cli | `context-layer-load` (`[project.scripts]`) | `src/context_layer/commercial/load.py:main` | — |
+| cli | `context-layer-comments` (`[project.scripts]`) | `src/context_layer/commercial/comments.py:main` | — |
+| cli | `context-layer-domain` (`[project.scripts]`) | `src/context_layer/commercial/domain.py:main` | — |
 
 - [generic] Python surfaces are HTTP routes, CLI entry points (`[project.scripts]`), event handlers, or public module APIs; add one row per surface when it ships.
 - [proposed] Add these kinds when they ship: `mcp` (one row per tool, identifier `<server>.<tool>`), `hook` (identifier = settings event + matcher + file), `cli` (`scripts/<name>.py` or `[project.scripts]` name).

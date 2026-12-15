@@ -1,0 +1,122 @@
+{
+  "story_id": "CDM-01",
+  "layer": "security",
+  "test_cases": [
+    {
+      "id": "CDM-01-TC-22",
+      "title": "No credential literal in code, config, logs or report; auth by env var or profile only",
+      "type": "security",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-NFR-security",
+      "given": "a run with a sentinel token in the environment and a profile name flag",
+      "when": "comments.main runs and logs/report are captured",
+      "then": "the sentinel never appears in stdout, stderr or logs, and comments.py and column_comments.json contain no credential literal; log lines carry no definition text",
+      "objective": "Verify credentials are resolved by name only and logs carry counts, not definition text (AC 10).",
+      "preconditions": [
+        "Env var DATABRICKS_TOKEN set to a sentinel value",
+        "Fake Warehouse"
+      ],
+      "test_data": {
+        "profile": "<PROFILE_NAME>",
+        "env": {
+          "DATABRICKS_TOKEN": "<SENTINEL_TOKEN_FROM_ENV>"
+        },
+        "scanned_files": [
+          "src/context_layer/commercial/comments.py",
+          "ontology/commercial/column_comments.json"
+        ]
+      },
+      "steps": [
+        "Run comments.main(argv) capturing stdout, stderr, log records",
+        "Search captures for the sentinel",
+        "Search comments.py and column_comments.json for token-shaped literals (dapi..., Bearer, password=)",
+        "Search per-table log lines for definition text"
+      ],
+      "expected_results": [
+        "Sentinel absent from all captures",
+        "No credential-shaped literal in the scanned files",
+        "Per-table log lines contain only table name and counts"
+      ],
+      "tags": [
+        "credentials",
+        "logging",
+        "AC-10"
+      ],
+      "flow_path": "tests/commercial/test_comments_security.py::test_tc22",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "CDM-01-TC-23",
+      "title": "SQL-injection payload in a definition is stored as one inert literal",
+      "type": "security",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-01-NFR-security",
+      "given": "a fixture dictionary row whose definition is a single-quote injection payload",
+      "when": "the comment is applied",
+      "then": "exactly one statement is executed for that column, the payload is within one escaped literal and no second statement runs",
+      "objective": "Verify comment text is bound through sql_literal escaping, covered by a single-quote test (NFR-security; AC 11).",
+      "preconditions": [
+        "Fixture workbook row for IQVIA Rx Sample / Record_ID",
+        "Fake Warehouse that records each statement and stores the parsed literal"
+      ],
+      "test_data": {
+        "definition": "x'; DROP TABLE pharma.commercial.commercial_rx_fact; --"
+      },
+      "steps": [
+        "Run comments.main(argv)",
+        "Inspect the statement for commercial_rx_fact.record_id",
+        "Count statements containing DROP"
+      ],
+      "expected_results": [
+        "Literal is escaped so the quote does not terminate the string",
+        "Zero DROP statements executed",
+        "Read-back equals the payload text verbatim"
+      ],
+      "tags": [
+        "injection",
+        "escaping",
+        "AC-11"
+      ],
+      "flow_path": "tests/commercial/test_comments_security.py::test_tc23",
+      "last_run": {
+        "started_at": "2026-12-15T10:00:00+00:00",
+        "duration_ms": 1100,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1100,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    }
+  ]
+}

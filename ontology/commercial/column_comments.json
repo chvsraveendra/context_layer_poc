@@ -1,0 +1,23 @@
+{
+  "_comment": "Config for context_layer.commercial.comments (CDM-01). dataset_tables maps each Data Dictionary dataset to its gold tables. drafts are column comments with no dictionary row; text is stored WITHOUT the prefix and code prepends '[DRAFT - needs review] '. A draft is used only when the column has no dictionary row. Read by name from the config dir; not part of ontology.load().",
+  "dataset_tables": {
+    "IQVIA Rx Sample": ["commercial_rx_fact"],
+    "ESI Ascent Sample": ["commercial_rebate_fact"],
+    "Optum Claims Sample": ["commercial_claims_fact"],
+    "Caremark Sample": ["commercial_coverage_fact", "commercial_utilization_fact"],
+    "Product Master": ["commercial_product"],
+    "Territory Master": ["commercial_territory"],
+    "Plan Master": ["commercial_plan"]
+  },
+  "drafts": [
+    {"table": "commercial_formulary", "column": "formulary_id", "text": "Identifier of the payer formulary referenced by coverage records"},
+    {"table": "commercial_pbm_contract", "column": "synthetic_contract_id", "text": "Synthetic identifier of the PBM rebate contract"},
+    {"table": "commercial_hcp", "column": "synthetic_hcp_id", "text": "Synthetic identifier of the healthcare provider (HCP) on Rx records"},
+    {"table": "commercial_reporting_period", "column": "report_month", "text": "Reporting month as text in YYYY-MM format"},
+    {"table": "commercial_rx_fact", "column": "source_sheet", "text": "Workbook sheet the row was loaded from (lineage column added by DBX-01)"},
+    {"table": "commercial_rebate_fact", "column": "source_sheet", "text": "Workbook sheet the row was loaded from (lineage column added by DBX-01)"},
+    {"table": "commercial_claims_fact", "column": "source_sheet", "text": "Workbook sheet the row was loaded from (lineage column added by DBX-01)"},
+    {"table": "commercial_coverage_fact", "column": "source_sheet", "text": "Workbook sheet the row was loaded from (lineage column added by DBX-01)"},
+    {"table": "commercial_utilization_fact", "column": "source_sheet", "text": "Workbook sheet the row was loaded from (lineage column added by DBX-01)"}
+  ]
+}
