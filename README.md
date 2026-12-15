@@ -150,6 +150,36 @@ comments. `TRUNCATE` (used by the load) keeps comments and does not require a re
 | 3 | A statement failed (stops at the first failure), a table is denied `MODIFY`, or read-back did not match. Denied tables and mismatches are listed in the report. |
 | 4 | Warehouse did not reach RUNNING within the start-up timeout, or could not be started |
 
+## Domain command
+
+```bash
+uv run context-layer-domain --profile <cli-profile> --warehouse-id <id>
+```
+
+Run the deploy first. Tags the schema and its 12 gold tables with `domain=Commercial`, read from
+`domains/commercial.json` (domain owner: Oleg Zabolotsky). Every run reissues all tags, so reruns are
+safe and converge.
+
+It takes every deploy flag and env var in the deploy table above, including `--catalog`,
+`--schema` and `--config`, plus `--definition` (default `domains/commercial.json`). Settings, auth
+and timeouts behave as for deploy.
+
+Required grant: the identity needs to own each object, or hold `APPLY TAG` on each object plus
+`USE SCHEMA` on the schema. A grant to a group only is denied (fails closed). Before any tag is
+written the run checks every object; a denial exits 3 with nothing written.
+
+After the writes, every tag is read back; the run passes only if each stored value is `Commercial`.
+
+Rerun after any `DROP` or `CREATE OR REPLACE` of a gold table: the recreated table holds no tags.
+`OPTIMIZE` and overwrite keep tags (`docs/features/CDM-02/SPIKE.md`), so they need no extra rerun.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | All tags applied and read back |
+| 1 | Configuration error: missing or invalid setting, unreadable ontology, or definition name or member mismatch. Nothing was connected or written. |
+| 3 | A statement failed, a privilege is denied, a tag conflicts, a gold table is missing, or read-back failed or did not match |
+| 4 | Warehouse did not reach RUNNING within the start-up timeout, or could not be started |
+
 ## Layout
 
 | Path | Purpose |

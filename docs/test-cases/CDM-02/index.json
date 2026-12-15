@@ -1,0 +1,50 @@
+{
+  "schema_version": 4,
+  "story_id": "CDM-02",
+  "counts": {
+    "total": 40,
+    "automatable": 35,
+    "manual": 5,
+    "by_type": {"integration": 25, "e2e": 1, "performance": 4, "security": 5, "contract": 5}
+  },
+  "files": {
+    "CDM-02-TC-01": "integration.json", "CDM-02-TC-02": "integration.json", "CDM-02-TC-03": "integration.json", "CDM-02-TC-04": "integration.json",
+    "CDM-02-TC-05": "integration.json", "CDM-02-TC-06": "integration.json", "CDM-02-TC-07": "integration.json", "CDM-02-TC-08": "integration.json",
+    "CDM-02-TC-09": "integration.json", "CDM-02-TC-10": "integration.json", "CDM-02-TC-11": "integration.json", "CDM-02-TC-12": "integration.json",
+    "CDM-02-TC-13": "integration.json", "CDM-02-TC-14": "integration.json", "CDM-02-TC-15": "integration.json", "CDM-02-TC-16": "integration.json",
+    "CDM-02-TC-17": "integration.json", "CDM-02-TC-18": "integration.json", "CDM-02-TC-19": "integration.json", "CDM-02-TC-20": "integration.json",
+    "CDM-02-TC-21": "integration.json", "CDM-02-TC-22": "integration.json", "CDM-02-TC-23": "integration.json",
+    "CDM-02-TC-24": "security.json", "CDM-02-TC-25": "security.json", "CDM-02-TC-26": "security.json", "CDM-02-TC-27": "security.json",
+    "CDM-02-TC-28": "performance.json", "CDM-02-TC-29": "performance.json", "CDM-02-TC-30": "performance.json",
+    "CDM-02-TC-31": "contract.json", "CDM-02-TC-32": "contract.json", "CDM-02-TC-33": "contract.json", "CDM-02-TC-34": "contract.json", "CDM-02-TC-35": "contract.json",
+    "CDM-02-TC-36": "manual.json", "CDM-02-TC-37": "manual.json", "CDM-02-TC-38": "manual.json", "CDM-02-TC-39": "manual.json", "CDM-02-TC-40": "manual.json"
+  },
+  "coverage_audit": {
+    "acceptance_criteria": [
+      {"id": "CDM-02-AC-1", "covered_by": ["CDM-02-TC-01", "CDM-02-TC-40"]},
+      {"id": "CDM-02-AC-2", "covered_by": ["CDM-02-TC-31", "CDM-02-TC-32"]},
+      {"id": "CDM-02-AC-3", "covered_by": ["CDM-02-TC-03", "CDM-02-TC-04"]},
+      {"id": "CDM-02-AC-4", "covered_by": ["CDM-02-TC-06", "CDM-02-TC-07", "CDM-02-TC-08", "CDM-02-TC-39"]},
+      {"id": "CDM-02-AC-5", "covered_by": ["CDM-02-TC-12", "CDM-02-TC-13"]},
+      {"id": "CDM-02-AC-6", "covered_by": ["CDM-02-TC-14"]},
+      {"id": "CDM-02-AC-7", "covered_by": ["CDM-02-TC-18", "CDM-02-TC-19"]},
+      {"id": "CDM-02-AC-8", "covered_by": ["CDM-02-TC-21"]},
+      {"id": "CDM-02-AC-9", "covered_by": ["CDM-02-TC-22", "CDM-02-TC-33"]}
+    ],
+    "functional_requirements": [
+      {"id": "CDM-02-FR-1", "covered_by": ["CDM-02-TC-15", "CDM-02-TC-16", "CDM-02-TC-17"]},
+      {"id": "CDM-02-FR-2", "covered_by": ["CDM-02-TC-02", "CDM-02-TC-36"]},
+      {"id": "CDM-02-FR-3", "covered_by": ["CDM-02-TC-09", "CDM-02-TC-10", "CDM-02-TC-11", "CDM-02-TC-37"]},
+      {"id": "CDM-02-FR-4", "covered_by": ["CDM-02-TC-05", "CDM-02-TC-20"]},
+      {"id": "CDM-02-FR-5", "covered_by": ["CDM-02-TC-34"]},
+      {"id": "CDM-02-FR-6", "covered_by": ["CDM-02-TC-35"]},
+      {"id": "CDM-02-FR-7", "covered_by": ["CDM-02-TC-38"]}
+    ],
+    "non_functional_requirements": [
+      {"id": "CDM-02-NFR-performance", "covered_by": ["CDM-02-TC-28", "CDM-02-TC-29", "CDM-02-TC-30"]},
+      {"id": "CDM-02-NFR-security", "covered_by": ["CDM-02-TC-24", "CDM-02-TC-25", "CDM-02-TC-26", "CDM-02-TC-27"]},
+      {"id": "CDM-02-NFR-observability", "covered_by": ["CDM-02-TC-23"]}
+    ],
+    "uncovered": []
+  }
+}
