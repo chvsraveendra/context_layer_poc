@@ -1,0 +1,2037 @@
+{
+  "story_id": "DBX-02",
+  "layer": "integration",
+  "test_cases": [
+    {
+      "id": "DBX-02-TC-01",
+      "title": "Passing gates populate all 12 gold tables from build.project",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-1",
+      "given": "DBX-01 tables exist (fake DESCRIBE returns all columns) and ontology.validate and qa.run_all pass",
+      "when": "load.main runs",
+      "then": "each of the 12 tables (7 dims, 5 facts; none for AllFacts) receives TRUNCATE then INSERT built from project(entity) rows; exit 0",
+      "objective": "Verify the happy-path load covers exactly the 12 gold tables from projection output.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Real ontology/commercial config and workbook",
+        "Recording fake Warehouse seam; DESCRIBE returns project() plus offline columns"
+      ],
+      "test_data": {
+        "catalog": "pharma",
+        "schema": "commercial",
+        "warehouse_id": "<WAREHOUSE_ID>",
+        "expected_tables": 12
+      },
+      "steps": [
+        "Run load.main with no overrides against the fake Warehouse",
+        "Collect statements per target table",
+        "Compare inserted value tuples to project(entity).rows per entity"
+      ],
+      "expected_results": [
+        "Exit code 0",
+        "12 distinct tables each have one TRUNCATE and at least one INSERT",
+        "No statement targets AllFacts",
+        "Inserted row count per table equals len(project(entity).rows)"
+      ],
+      "tags": [
+        "happy-path",
+        "load"
+      ],
+      "flow_path": [
+        "tests/commercial/test_load.py",
+        "tests/commercial/test_load_offline.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load.py::GateTests::test_real_data_passes_with_twelve_plans",
+        "tests/commercial/test_load.py::PlanTablesTests::test_twelve_gold_tables_dims_before_facts",
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_load_completes_with_real_workbook_and_row_counts"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:31.073059+00:00",
+        "duration_ms": 796,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 796,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-02",
+      "title": "Dimensions load before facts, row count equals projection after dedup",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-2",
+      "given": "ontology config lists dims and facts",
+      "when": "the load runs",
+      "then": "table order follows ontology config with dimensions before facts and loaded rows equal len(project(entity).rows)",
+      "objective": "Verify ordering and that dedup precedes offline attach so row counts match the projection.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Real config and workbook",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "dims": 7,
+        "facts": 5
+      },
+      "steps": [
+        "Run load.main against the fake Warehouse",
+        "Record the order of first TRUNCATE per table",
+        "Sum inserted rows per table"
+      ],
+      "expected_results": [
+        "All 7 dimension tables precede all 5 fact tables",
+        "Order matches ontology config order",
+        "Per-table inserted rows equal len(project(entity).rows), not raw workbook row count"
+      ],
+      "tags": [
+        "ordering",
+        "dedup"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::PlanTablesTests::test_twelve_gold_tables_dims_before_facts",
+        "tests/commercial/test_load.py::PlanTablesTests::test_row_count_equals_projection",
+        "tests/commercial/test_load.py::RefreshTests::test_each_table_is_truncated_then_inserted_in_plan_order"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:31.869765+00:00",
+        "duration_ms": 815,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 815,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-03",
+      "title": "ontology.validate failure writes nothing and exits with build code",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-2",
+      "given": "ontology.validate reports an error (corrupted copy of ontology config)",
+      "when": "load.main runs",
+      "then": "no statement (including DESCRIBE/TRUNCATE) reaches the Warehouse and exit code equals build.main's code for the same failure",
+      "objective": "Verify the ontology gate fails closed with the build-aligned exit code.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Temp copy of ontology config with a broken reference",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "fault": "dangling relation reference in temp ontology copy"
+      },
+      "steps": [
+        "Run build.main against the temp config and note its exit code",
+        "Run load.main against the same config",
+        "Inspect recorded statements"
+      ],
+      "expected_results": [
+        "load exit code equals build exit code",
+        "Zero statements recorded",
+        "Warehouse connect/start not attempted"
+      ],
+      "tags": [
+        "negative",
+        "gate",
+        "fail-closed"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::GateTests::test_ontology_failure_exits_like_build",
+        "tests/commercial/test_load.py::GateTests::test_main_returns_gate_code_without_connecting"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:32.685669+00:00",
+        "duration_ms": 681,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 681,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-04",
+      "title": "Any QA check Q01-Q08 failure writes nothing and exits 2",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-2",
+      "given": "qa.run_all returns a failure record for one of Q01-Q08 (parametrised per check)",
+      "when": "load.main runs",
+      "then": "no statement reaches the Warehouse and the exit code is 2, equal to build EXIT_QA",
+      "objective": "Verify each QA failure blocks the load with build's exit code.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "qa.run_all patched to return one Failure for the Qn under test",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "checks": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08"
+        ]
+      },
+      "steps": [
+        "For each Qn inject a Failure record",
+        "Run load.main",
+        "Compare exit code with build.EXIT_QA",
+        "Inspect recorded statements"
+      ],
+      "expected_results": [
+        "Exit code 2 for every Qn",
+        "Zero statements recorded",
+        "Failure id logged"
+      ],
+      "tags": [
+        "negative",
+        "gate",
+        "qa"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::GateTests::test_each_qa_check_failure_exits_2"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:33.367454+00:00",
+        "duration_ms": 942,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 942,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-05",
+      "title": "Rebate cent-precision mismatch blocks the load",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-2",
+      "given": "a rebate measure differing by one cent in a temp workbook copy",
+      "when": "load.main runs",
+      "then": "QA fails at cent precision, exit 2, nothing written",
+      "objective": "Verify the gate runs QA at cent precision for rebates.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Temp workbook copy with a rebate row off by 0.01",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "delta_usd": "0.01"
+      },
+      "steps": [
+        "Run load.main on the altered workbook",
+        "Inspect exit code and statements"
+      ],
+      "expected_results": [
+        "Exit code 2",
+        "Zero statements recorded"
+      ],
+      "tags": [
+        "boundary",
+        "cent-precision"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::GateTests::test_rebate_off_by_one_cent_exits_2"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:34.309546+00:00",
+        "duration_ms": 662,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 662,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-06",
+      "title": "Second run yields identical content and row counts",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-3",
+      "given": "a first successful load into a stateful fake Warehouse that applies TRUNCATE and INSERT",
+      "when": "the load runs a second time",
+      "then": "every table content and row count equals the first run with no duplicates",
+      "objective": "Verify full refresh idempotency.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Stateful in-memory fake Warehouse applying TRUNCATE/INSERT"
+      ],
+      "test_data": {
+        "runs": 2
+      },
+      "steps": [
+        "Run load.main; snapshot all tables",
+        "Run load.main again; snapshot all tables",
+        "Compare snapshots"
+      ],
+      "expected_results": [
+        "Both exits 0",
+        "Snapshots identical per table (rows and counts)",
+        "Each table's first write in run 2 is TRUNCATE (or INSERT OVERWRITE)"
+      ],
+      "tags": [
+        "idempotency",
+        "full-refresh"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::RefreshTests::test_second_run_gives_identical_counts"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:34.971844+00:00",
+        "duration_ms": 746,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 746,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-07",
+      "title": "Default target is pharma.commercial",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-4",
+      "given": "no catalog/schema flag and no catalog/schema env var",
+      "when": "the load runs",
+      "then": "every statement addresses pharma.commercial.<gold_table>",
+      "objective": "Verify the default target.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Catalog/schema env vars unset",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run load.main with no overrides",
+        "Parse target table names from statements"
+      ],
+      "expected_results": [
+        "All table references begin pharma.commercial.",
+        "No other catalog or schema appears"
+      ],
+      "tags": [
+        "default"
+      ],
+      "flow_path": [
+        "tests/commercial/test_deploy.py",
+        "tests/commercial/test_load.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_deploy.py::SettingsTests::test_defaults",
+        "tests/commercial/test_load.py::RefreshTests::test_each_table_is_truncated_then_inserted_in_plan_order",
+        "tests/commercial/test_load.py::InsertStatementTests::test_target_is_quoted"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:35.718705+00:00",
+        "duration_ms": 1936,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1936,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-08",
+      "title": "CLI flag and env var override the target; flag wins over env",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-4",
+      "given": "env var sets one catalog/schema and a CLI flag sets another",
+      "when": "the load runs with env only, then flag plus env",
+      "then": "env-only run targets the env value; flag run targets the flag value",
+      "objective": "Verify override precedence flag > env > default.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "env_target": "envcat.envschema",
+        "flag_target": "flagcat.flagschema"
+      },
+      "steps": [
+        "Set env catalog/schema; run load.main; capture targets",
+        "Run again with flags also set; capture targets"
+      ],
+      "expected_results": [
+        "Run 1 uses envcat.envschema",
+        "Run 2 uses flagcat.flagschema",
+        "pharma.commercial absent in both"
+      ],
+      "tags": [
+        "override"
+      ],
+      "flow_path": [
+        "tests/commercial/test_deploy.py",
+        "tests/commercial/test_load.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load.py::GateTests::test_flag_beats_env_beats_default",
+        "tests/commercial/test_deploy.py::SettingsTests::test_flag_beats_env_beats_default"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:37.655653+00:00",
+        "duration_ms": 1893,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1893,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-09",
+      "title": "Per-table row-count reconciliation is reported and clean on match",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-5",
+      "given": "a completed load where fake COUNT(*) equals projection rows",
+      "when": "the load finishes",
+      "then": "a reconciliation line per table (Delta vs projection) is reported and exit is 0",
+      "objective": "Verify the reconciliation report.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Stateful fake Warehouse answering COUNT(*)"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run load.main",
+        "Capture log output"
+      ],
+      "expected_results": [
+        "12 reconciliation lines each with table, Delta count, projection count, OK",
+        "Exit 0"
+      ],
+      "tags": [
+        "reconciliation"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::RefreshTests::test_one_log_line_per_table_and_summary_without_secrets",
+        "tests/commercial/test_load.py::RefreshTests::test_second_run_gives_identical_counts"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:39.549477+00:00",
+        "duration_ms": 863,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 863,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-10",
+      "title": "Reconciliation mismatch on any table exits 3",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-5",
+      "given": "fake COUNT(*) for one table returns projection rows minus 1",
+      "when": "the load finishes",
+      "then": "that table is reported as a mismatch and exit code is 3",
+      "objective": "Verify mismatch is non-zero and names the table.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Fake Warehouse returning a short COUNT for commercial_claims_fact"
+      ],
+      "test_data": {
+        "table": "commercial_claims_fact",
+        "delta": -1
+      },
+      "steps": [
+        "Run load.main",
+        "Capture exit code and log"
+      ],
+      "expected_results": [
+        "Exit code 3",
+        "Log names commercial_claims_fact with both counts",
+        "Other tables reported OK"
+      ],
+      "tags": [
+        "negative",
+        "reconciliation"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::RefreshTests::test_count_mismatch_exits_3_and_stops"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:40.413034+00:00",
+        "duration_ms": 757,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 757,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-11",
+      "title": "Table list derived from ontology config, not hardcoded",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-6",
+      "given": "a temp entities.json adding one entity with a gold_table and nulling another's gold_table",
+      "when": "the load derives its table list",
+      "then": "the added table is loaded, the nulled one is skipped, AllFacts is never loaded",
+      "objective": "Verify config-driven table derivation.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Temp copy of entities.json modified as described",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "added_gold_table": "commercial_test_dim",
+        "nulled_entity": "one existing dimension"
+      },
+      "steps": [
+        "Derive the table list with the real config; assert 12",
+        "Derive with the modified config",
+        "Compare lists"
+      ],
+      "expected_results": [
+        "Real config yields 12 tables, none for AllFacts",
+        "Modified config yields added table and omits the nulled one"
+      ],
+      "tags": [
+        "config-driven"
+      ],
+      "flow_path": [
+        "tests/commercial/test_deploy.py",
+        "tests/commercial/test_load.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load.py::PlanTablesTests::test_twelve_gold_tables_dims_before_facts",
+        "tests/commercial/test_deploy.py::TableListTests::test_extra_entity_adds_a_table_without_code_change",
+        "tests/commercial/test_load.py::PlanTablesTests::test_unknown_table_is_config_error"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:41.170300+00:00",
+        "duration_ms": 1938,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1938,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-12",
+      "title": "Transient statement error is retried with backoff and jitter then succeeds",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-8",
+      "given": "the fake Warehouse fails the first two attempts of an INSERT with a transient error",
+      "when": "the load runs",
+      "then": "the statement is attempted 3 times with increasing, jittered sleeps and the load completes with exit 0",
+      "objective": "Verify bounded retry with exponential backoff and jitter.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Fake Warehouse injecting 2 transient failures",
+        "sleep and random patched to record values"
+      ],
+      "test_data": {
+        "transient_failures": 2,
+        "max_attempts": 3
+      },
+      "steps": [
+        "Run load.main",
+        "Inspect attempt count and recorded sleeps"
+      ],
+      "expected_results": [
+        "Exactly 3 attempts for that statement",
+        "Sleep 2 base exceeds sleep 1 base",
+        "Jitter applied (sleep not a fixed constant)",
+        "Exit 0"
+      ],
+      "tags": [
+        "retry",
+        "backoff"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::RefreshTests::test_transient_insert_is_retried_with_backoff"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:43.108414+00:00",
+        "duration_ms": 728,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 728,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-13",
+      "title": "Persistent statement failure exits 3 after exactly 3 attempts",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-8",
+      "given": "the fake Warehouse always fails one statement",
+      "when": "the load runs",
+      "then": "it stops after 3 attempts with exit code 3 and no later table is written",
+      "objective": "Verify the bound and non-zero exit.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Fake Warehouse always failing the first INSERT"
+      ],
+      "test_data": {
+        "max_attempts": 3
+      },
+      "steps": [
+        "Run load.main",
+        "Count attempts for the failing statement",
+        "Inspect later statements"
+      ],
+      "expected_results": [
+        "3 attempts, not 4",
+        "Exit code 3 (EXIT_STATEMENT)",
+        "No further table TRUNCATE after the failure"
+      ],
+      "tags": [
+        "negative",
+        "retry"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::RefreshTests::test_exhausted_retries_stop_the_run_with_exit_3"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:43.836695+00:00",
+        "duration_ms": 751,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 751,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-14",
+      "title": "Claims offline columns (4) written with join key Aggregate_ID",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-9",
+      "given": "Optum Claims Sample workbook columns Synthetic_NDC, Paid_Rate, Allowed_Amount_USD, Patient_OOP_USD",
+      "when": "the load runs",
+      "then": "commercial_claims_fact INSERTs carry synthetic_ndc, paid_rate, allowed_amount_usd, patient_oop_usd matched by Aggregate_ID",
+      "objective": "Verify all 4 claims offline columns land in their targets with the right values per row.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Real workbook",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "sheet": "Optum Claims Sample",
+        "join_key": "Aggregate_ID",
+        "columns": [
+          "synthetic_ndc",
+          "paid_rate",
+          "allowed_amount_usd",
+          "patient_oop_usd"
+        ]
+      },
+      "steps": [
+        "Run load.main",
+        "Parse claims INSERT column list and values",
+        "For sampled Aggregate_IDs compare each offline value with the workbook cell"
+      ],
+      "expected_results": [
+        "All 4 columns present in INSERT column list",
+        "Each value equals the workbook cell for the same Aggregate_ID, as STRING",
+        "No cross-row mismatches"
+      ],
+      "tags": [
+        "offline-columns",
+        "claims"
+      ],
+      "flow_path": "tests/commercial/test_load_offline.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::RealWorkbookTests::test_real_offline_values_match_workbook_per_key",
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_load_completes_with_real_workbook_and_row_counts",
+        "tests/commercial/test_load_offline.py::AttachTests::test_value_attached_by_key"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:44.587768+00:00",
+        "duration_ms": 793,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 793,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-15",
+      "title": "Rebate offline column brand_name written with join key Settlement_ID",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-9",
+      "given": "ESI Ascent Sample column Brand_Name",
+      "when": "the load runs",
+      "then": "commercial_rebate_fact INSERTs carry brand_name matched by Settlement_ID",
+      "objective": "Verify the rebate offline column.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Real workbook",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "sheet": "ESI Ascent Sample",
+        "join_key": "Settlement_ID",
+        "columns": [
+          "brand_name"
+        ]
+      },
+      "steps": [
+        "Run load.main",
+        "Parse rebate INSERTs",
+        "Compare brand_name with workbook Brand_Name per Settlement_ID"
+      ],
+      "expected_results": [
+        "brand_name in column list",
+        "Values equal workbook per key"
+      ],
+      "tags": [
+        "offline-columns",
+        "rebate"
+      ],
+      "flow_path": "tests/commercial/test_load_offline.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::RealWorkbookTests::test_real_offline_values_match_workbook_per_key",
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_load_completes_with_real_workbook_and_row_counts",
+        "tests/commercial/test_load_offline.py::AttachTests::test_value_attached_by_key"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:45.381165+00:00",
+        "duration_ms": 774,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 774,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-16",
+      "title": "Rx offline column brand_name written with join key Record_ID",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-9",
+      "given": "IQVIA Rx Sample column Brand_Name",
+      "when": "the load runs",
+      "then": "commercial_rx_fact INSERTs carry brand_name matched by Record_ID",
+      "objective": "Verify the Rx offline column.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Real workbook",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "sheet": "IQVIA Rx Sample",
+        "join_key": "Record_ID",
+        "columns": [
+          "brand_name"
+        ]
+      },
+      "steps": [
+        "Run load.main",
+        "Parse Rx INSERTs",
+        "Compare brand_name with workbook Brand_Name per Record_ID"
+      ],
+      "expected_results": [
+        "brand_name in column list",
+        "Values equal workbook per key"
+      ],
+      "tags": [
+        "offline-columns",
+        "rx"
+      ],
+      "flow_path": "tests/commercial/test_load_offline.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::RealWorkbookTests::test_real_offline_values_match_workbook_per_key",
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_load_completes_with_real_workbook_and_row_counts",
+        "tests/commercial/test_load_offline.py::AttachTests::test_value_attached_by_key"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:46.156134+00:00",
+        "duration_ms": 786,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 786,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-17",
+      "title": "Coverage offline columns (4) written; Caremark Synthetic_NDC maps to synthetic_ndc",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-9",
+      "given": "Caremark Sample columns Synthetic_NDC, PA_Required, Utilization_Units, Illustrative_Rebate_USD",
+      "when": "the load runs",
+      "then": "commercial_coverage_fact INSERTs carry synthetic_ndc, pa_required, utilization_units, illustrative_rebate_usd matched by Coverage_Record_ID",
+      "objective": "Verify all 4 coverage offline columns including the confirmed Synthetic_NDC mapping.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Real workbook",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "sheet": "Caremark Sample",
+        "join_key": "Coverage_Record_ID",
+        "columns": [
+          "synthetic_ndc",
+          "pa_required",
+          "utilization_units",
+          "illustrative_rebate_usd"
+        ]
+      },
+      "steps": [
+        "Run load.main",
+        "Parse coverage INSERTs",
+        "Compare each offline value with the workbook cell per Coverage_Record_ID"
+      ],
+      "expected_results": [
+        "All 4 columns present",
+        "synthetic_ndc equals Synthetic_NDC",
+        "Values equal workbook per key"
+      ],
+      "tags": [
+        "offline-columns",
+        "coverage"
+      ],
+      "flow_path": [
+        "tests/commercial/test_load_contract.py",
+        "tests/commercial/test_load_offline.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::RealWorkbookTests::test_real_offline_values_match_workbook_per_key",
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_load_completes_with_real_workbook_and_row_counts",
+        "tests/commercial/test_load_offline.py::AttachTests::test_value_attached_by_key",
+        "tests/commercial/test_load_contract.py::OfflineColumnsContractTest::test_caremark_synthetic_ndc_targets_coverage_fact"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:46.943035+00:00",
+        "duration_ms": 797,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 797,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-18",
+      "title": "Workbook column with no target is logged by name, not dropped silently",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-AC-9",
+      "given": "a temp workbook copy with an extra column Extra_Metric on the claims sheet and no mapping for it",
+      "when": "the load runs",
+      "then": "the log names Extra_Metric as unmapped and it is absent from INSERTs; the load still completes",
+      "objective": "Verify unmapped columns are surfaced.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Temp workbook copy with Extra_Metric on Optum Claims Sample",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "extra_column": "Extra_Metric"
+      },
+      "steps": [
+        "Run load.main on the altered workbook",
+        "Search log for Extra_Metric",
+        "Search INSERT column lists"
+      ],
+      "expected_results": [
+        "Log line names Extra_Metric with its sheet",
+        "Extra_Metric not in any INSERT",
+        "Exit 0"
+      ],
+      "tags": [
+        "unmapped",
+        "logging"
+      ],
+      "flow_path": "tests/commercial/test_load_offline.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_unmapped_column_logged_not_inserted",
+        "tests/commercial/test_load_offline.py::UnmappedTests::test_offline_sources_are_not_reported"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:47.741015+00:00",
+        "duration_ms": 690,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 690,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-19",
+      "title": "Gold row with no workbook match gets NULL offline values",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "DBX-02-FR-3",
+      "given": "a gold claims row whose Aggregate_ID is absent from the offline source rows (temp copy with one row removed from the offline lookup)",
+      "when": "the load runs",
+      "then": "that row is loaded with NULL in all four offline columns and the row count is unchanged",
+      "objective": "Verify unmatched rows are kept with NULLs, not dropped.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Offline lookup missing one key",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "table": "commercial_claims_fact"
+      },
+      "steps": [
+        "Run load.main",
+        "Find the unmatched row in the INSERT",
+        "Check inserted row count"
+      ],
+      "expected_results": [
+        "Four offline columns render NULL for that row",
+        "Row count equals len(project(claims).rows)"
+      ],
+      "tags": [
+        "boundary",
+        "null"
+      ],
+      "flow_path": "tests/commercial/test_load_offline.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_unmatched_key_loads_row_with_null_offline_values",
+        "tests/commercial/test_load_offline.py::AttachTests::test_no_match_keeps_row_with_null"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:48.431534+00:00",
+        "duration_ms": 669,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 669,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-20",
+      "title": "INSERT batches hold at most 500 rows (500 and 501 boundary)",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-2",
+      "given": "a table with exactly 500 rows and another with 501 rows (synthetic rows)",
+      "when": "the load renders INSERTs",
+      "then": "500 rows give 1 INSERT; 501 rows give 2 INSERTs (500 + 1)",
+      "objective": "Verify the batch boundary.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Synthetic rows injected through patched project()",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "row_counts": [
+          500,
+          501,
+          0
+        ]
+      },
+      "steps": [
+        "Run the load with 500 rows; count INSERTs",
+        "Run with 501 rows; count INSERTs and rows each",
+        "Run with 0 rows; count INSERTs"
+      ],
+      "expected_results": [
+        "1 INSERT of 500 rows",
+        "2 INSERTs of 500 and 1 rows",
+        "0 rows: TRUNCATE only, no INSERT, reconciliation 0 = 0"
+      ],
+      "tags": [
+        "boundary",
+        "batching"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::InsertStatementTests::test_batch_split",
+        "tests/commercial/test_load.py::InsertStatementTests::test_batch_sizes_and_order",
+        "tests/commercial/test_load.py::RefreshTests::test_batches_are_at_most_500_rows"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:49.101427+00:00",
+        "duration_ms": 759,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 759,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-21",
+      "title": "project() output is unchanged by offline values",
+      "type": "integration",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-2",
+      "given": "project(entity) output captured before the load runs",
+      "when": "the load runs and project(entity) is called again",
+      "then": "columns and rows are identical; offline values never appear in project() output",
+      "objective": "Verify the constraint that offline attach is outside build.project.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Real config and workbook"
+      ],
+      "test_data": {},
+      "steps": [
+        "Capture project(entity) for all 12 entities",
+        "Run load.main against the fake Warehouse",
+        "Capture project(entity) again and compare"
+      ],
+      "expected_results": [
+        "Outputs equal",
+        "No offline column name in any project() columns"
+      ],
+      "tags": [
+        "regression",
+        "build"
+      ],
+      "flow_path": [
+        "tests/commercial/test_load.py",
+        "tests/commercial/test_load_offline.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load.py::PlanTablesTests::test_row_count_equals_projection",
+        "tests/commercial/test_load.py::PlanTablesTests::test_project_called_through_module_attribute",
+        "tests/commercial/test_load_offline.py::AttachTests::test_no_offline_columns_changes_nothing"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:49.861248+00:00",
+        "duration_ms": 656,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 656,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-22",
+      "title": "Duplicate join key on claims sheet fails closed before any write",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-3",
+      "given": "temp workbook where Aggregate_ID X appears on two Optum Claims Sample rows (condition C-2)",
+      "when": "the load runs",
+      "then": "exit 1 naming sheet and key; no statement incl. TRUNCATE reaches the Warehouse",
+      "objective": "Verify the pre-load uniqueness check for claims.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Temp workbook with duplicated Aggregate_ID",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "sheet": "Optum Claims Sample",
+        "join_key": "Aggregate_ID"
+      },
+      "steps": [
+        "Run load.main on the altered workbook",
+        "Inspect exit code, log, statements"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Log names the sheet, key column and duplicated value",
+        "Zero statements recorded"
+      ],
+      "tags": [
+        "negative",
+        "C-2",
+        "fail-closed",
+        "claims"
+      ],
+      "flow_path": [
+        "tests/commercial/test_load.py",
+        "tests/commercial/test_load_offline.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_duplicate_join_key_fails_closed_per_sheet",
+        "tests/commercial/test_load.py::OfflineValidationTests::test_duplicate_join_key_exits_1_naming_sheet_key_value",
+        "tests/commercial/test_load_offline.py::DuplicateKeyTests::test_duplicate_reported_with_sheet_key_and_value"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:50.517802+00:00",
+        "duration_ms": 737,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 737,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-23",
+      "title": "Duplicate join key on rebate sheet fails closed before any write",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-3",
+      "given": "temp workbook where Settlement_ID X appears on two ESI Ascent Sample rows (C-2)",
+      "when": "the load runs",
+      "then": "exit 1 naming sheet and key; nothing written",
+      "objective": "Verify the uniqueness check for rebate.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Temp workbook with duplicated Settlement_ID",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "sheet": "ESI Ascent Sample",
+        "join_key": "Settlement_ID"
+      },
+      "steps": [
+        "Run load.main on the altered workbook",
+        "Inspect exit code, log, statements"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Log names sheet, key and value",
+        "Zero statements recorded"
+      ],
+      "tags": [
+        "negative",
+        "C-2",
+        "fail-closed",
+        "rebate"
+      ],
+      "flow_path": [
+        "tests/commercial/test_load.py",
+        "tests/commercial/test_load_offline.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_duplicate_join_key_fails_closed_per_sheet",
+        "tests/commercial/test_load.py::OfflineValidationTests::test_duplicate_join_key_exits_1_naming_sheet_key_value",
+        "tests/commercial/test_load_offline.py::DuplicateKeyTests::test_duplicate_reported_with_sheet_key_and_value"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:51.254848+00:00",
+        "duration_ms": 746,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 746,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-24",
+      "title": "Duplicate join key on Rx sheet fails closed before any write",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-3",
+      "given": "temp workbook where Record_ID X appears on two IQVIA Rx Sample rows (C-2)",
+      "when": "the load runs",
+      "then": "exit 1 naming sheet and key; nothing written",
+      "objective": "Verify the uniqueness check for Rx.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Temp workbook with duplicated Record_ID",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "sheet": "IQVIA Rx Sample",
+        "join_key": "Record_ID"
+      },
+      "steps": [
+        "Run load.main on the altered workbook",
+        "Inspect exit code, log, statements"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Log names sheet, key and value",
+        "Zero statements recorded"
+      ],
+      "tags": [
+        "negative",
+        "C-2",
+        "fail-closed",
+        "rx"
+      ],
+      "flow_path": [
+        "tests/commercial/test_load.py",
+        "tests/commercial/test_load_offline.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_duplicate_join_key_fails_closed_per_sheet",
+        "tests/commercial/test_load.py::OfflineValidationTests::test_duplicate_join_key_exits_1_naming_sheet_key_value",
+        "tests/commercial/test_load_offline.py::DuplicateKeyTests::test_duplicate_reported_with_sheet_key_and_value"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:52.001586+00:00",
+        "duration_ms": 742,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 742,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-25",
+      "title": "Duplicate join key on coverage sheet fails closed before any write",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-3",
+      "given": "temp workbook where Coverage_Record_ID X appears on two Caremark Sample rows (C-2)",
+      "when": "the load runs",
+      "then": "exit 1 naming sheet and key; nothing written",
+      "objective": "Verify the uniqueness check for coverage.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Temp workbook with duplicated Coverage_Record_ID",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "sheet": "Caremark Sample",
+        "join_key": "Coverage_Record_ID"
+      },
+      "steps": [
+        "Run load.main on the altered workbook",
+        "Inspect exit code, log, statements"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Log names sheet, key and value",
+        "Zero statements recorded"
+      ],
+      "tags": [
+        "negative",
+        "C-2",
+        "fail-closed",
+        "coverage"
+      ],
+      "flow_path": [
+        "tests/commercial/test_load.py",
+        "tests/commercial/test_load_offline.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::OfflineLoadIntegrationTests::test_duplicate_join_key_fails_closed_per_sheet",
+        "tests/commercial/test_load.py::OfflineValidationTests::test_duplicate_join_key_exits_1_naming_sheet_key_value",
+        "tests/commercial/test_load_offline.py::DuplicateKeyTests::test_duplicate_reported_with_sheet_key_and_value"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:52.744373+00:00",
+        "duration_ms": 731,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 731,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-26",
+      "title": "Read-only check: the four real sheets have unique join keys",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-3",
+      "given": "the real workbook (PLAN read-only check, C-2)",
+      "when": "the uniqueness check runs over the four sheets",
+      "then": "no key maps to more than one row; no Warehouse is involved",
+      "objective": "Verify real data does not trip the fail-closed check.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Real workbook",
+        "No Warehouse constructed"
+      ],
+      "test_data": {
+        "keys": {
+          "Optum Claims Sample": "Aggregate_ID",
+          "ESI Ascent Sample": "Settlement_ID",
+          "IQVIA Rx Sample": "Record_ID",
+          "Caremark Sample": "Coverage_Record_ID"
+        }
+      },
+      "steps": [
+        "Call the uniqueness check for each sheet on the real workbook",
+        "Collect duplicate keys"
+      ],
+      "expected_results": [
+        "Empty duplicate list for all 4 sheets"
+      ],
+      "tags": [
+        "C-2",
+        "read-only"
+      ],
+      "flow_path": "tests/commercial/test_load_offline.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_offline.py::RealWorkbookTests::test_real_sheets_have_unique_join_keys"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:53.475978+00:00",
+        "duration_ms": 686,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 686,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-27",
+      "title": "Missing offline target column exits 1 with nothing written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-4",
+      "given": "fake DESCRIBE for commercial_claims_fact omits paid_rate (C-3)",
+      "when": "the load runs",
+      "then": "exit 1 naming commercial_claims_fact and paid_rate; no TRUNCATE or INSERT on any table",
+      "objective": "Verify the DESCRIBE pre-check blocks all writes, including tables processed earlier in order.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Fake Warehouse DESCRIBE missing paid_rate"
+      ],
+      "test_data": {
+        "table": "commercial_claims_fact",
+        "missing_column": "paid_rate"
+      },
+      "steps": [
+        "Run load.main",
+        "Inspect exit code, log, statement kinds"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Log names table and column",
+        "Only DESCRIBE statements recorded; no TRUNCATE/INSERT anywhere"
+      ],
+      "tags": [
+        "negative",
+        "C-3",
+        "describe",
+        "fail-closed"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::StartupAndPrecheckTests::test_missing_offline_column_exits_1_naming_it_and_writes_nothing"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:54.162432+00:00",
+        "duration_ms": 707,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 707,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-28",
+      "title": "Missing project() column exits 1 with nothing written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-4",
+      "given": "fake DESCRIBE for a dimension table omits one project() column (C-3)",
+      "when": "the load runs",
+      "then": "exit 1 naming table and column; no write statements",
+      "objective": "Verify required columns include project() output, not just offline ones.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Fake DESCRIBE dropping the last column of the last fact table"
+      ],
+      "test_data": {
+        "table": "last fact table in ontology order",
+        "missing_column": "source_sheet"
+      },
+      "steps": [
+        "Run load.main",
+        "Inspect exit code, log, statement kinds"
+      ],
+      "expected_results": [
+        "Exit code 1",
+        "Log names table and source_sheet",
+        "No TRUNCATE/INSERT recorded"
+      ],
+      "tags": [
+        "negative",
+        "C-3",
+        "describe"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::StartupAndPrecheckTests::test_missing_project_column_and_all_tables_reported"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:54.869893+00:00",
+        "duration_ms": 713,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 713,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-29",
+      "title": "Warehouse start-up failure exits 4 with no data statements",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-1",
+      "given": "deploy.ensure_running raises a start-up failure/timeout",
+      "when": "the load runs",
+      "then": "exit code 4 (EXIT_WAREHOUSE) and no statement is sent",
+      "objective": "Verify the warehouse exit code assignment.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "ensure_running patched to raise the DBX-01 start-up error"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run load.main",
+        "Inspect exit code and statements"
+      ],
+      "expected_results": [
+        "Exit code 4",
+        "Zero statements recorded",
+        "Log names the profile only"
+      ],
+      "tags": [
+        "negative",
+        "exit-code",
+        "warehouse"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::StartupAndPrecheckTests::test_startup_failure_exits_4_with_nothing_sent"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:55.583885+00:00",
+        "duration_ms": 697,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 697,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-30",
+      "title": "Config errors exit 1: missing warehouse id, bad ontology file",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-1",
+      "given": "no warehouse id from flag or env; separately an unreadable offline_columns.json",
+      "when": "the load runs",
+      "then": "exit code 1 in both cases and no Warehouse statement",
+      "objective": "Verify config error code.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Warehouse id env unset; temp config with malformed offline_columns.json"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run load.main without a warehouse id",
+        "Run load.main with malformed offline_columns.json"
+      ],
+      "expected_results": [
+        "Both exit 1",
+        "Zero statements recorded",
+        "Message names the missing setting or file"
+      ],
+      "tags": [
+        "negative",
+        "exit-code",
+        "config"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::GateTests::test_settings_errors_exit_1",
+        "tests/commercial/test_load.py::GateTests::test_malformed_offline_config_exits_1",
+        "tests/commercial/test_load.py::StartupAndPrecheckTests::test_connect_config_error_exits_1"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:56.281481+00:00",
+        "duration_ms": 754,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 754,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-31",
+      "title": "DBX-01 deploy warehouse start-up failure now exits 4 (was 2)",
+      "type": "integration",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-1",
+      "given": "deploy.main with a start-up failure",
+      "when": "it runs",
+      "then": "exit code 4; other deploy exit codes unchanged",
+      "objective": "Verify the DBX-01 alignment (supersedes DBX-01 D-03) without other behaviour change.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "ensure_running patched to fail"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run deploy.main on the start-up failure path",
+        "Run the existing DBX-01 exit-code tests"
+      ],
+      "expected_results": [
+        "Start-up failure exits 4",
+        "All other DBX-01 exit codes unchanged"
+      ],
+      "tags": [
+        "regression",
+        "DBX-01",
+        "exit-code"
+      ],
+      "flow_path": [
+        "tests/commercial/test_deploy.py",
+        "tests/commercial/test_load_contract.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_deploy.py::RunTests::test_startup_exhaustion_exits_2",
+        "tests/commercial/test_deploy.py::RunTests::test_startup_failure_exits_2_names_catalog",
+        "tests/commercial/test_load_contract.py::ExitCodeContractTest::test_exit_code_set_matches_documented_values"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:57.035761+00:00",
+        "duration_ms": 1786,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1786,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-32",
+      "title": "Settings reuse deploy.resolve_settings; invalid identifier exits 1 with no SQL",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-5",
+      "given": "a catalog override value that fails deploy.validate_identifier",
+      "when": "the load runs",
+      "then": "exit 1 and no statement is sent; valid overrides follow flag > env > default",
+      "objective": "Verify settings reuse and identifier validation.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Recording fake Warehouse"
+      ],
+      "test_data": {
+        "bad_catalog": "pharma; DROP TABLE x",
+        "profile": "lifesciences"
+      },
+      "steps": [
+        "Run load.main with --catalog set to the bad value",
+        "Run with a valid flag and a conflicting env value",
+        "Inspect load module for its own settings parsing"
+      ],
+      "expected_results": [
+        "Bad value: exit 1, zero statements",
+        "Flag value used over env",
+        "load calls deploy.resolve_settings rather than reimplementing it"
+      ],
+      "tags": [
+        "negative",
+        "settings",
+        "injection"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::GateTests::test_load_has_no_own_settings_parsing",
+        "tests/commercial/test_load.py::GateTests::test_settings_errors_exit_1",
+        "tests/commercial/test_load.py::InsertStatementTests::test_unsafe_identifier_rejected"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:58.822484+00:00",
+        "duration_ms": 660,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 660,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-33",
+      "title": "One log line per table plus summary and start-up wait duration once",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "DBX-02-NFR-observability",
+      "given": "a successful load with a stubbed start-up wait of 5 s",
+      "when": "log output is captured",
+      "then": "12 per-table lines (table, rows loaded, reconciliation result), one final summary, one start-up wait duration line",
+      "objective": "Verify the observability contract.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Fake Warehouse; ensure_running stub reporting 5 s wait"
+      ],
+      "test_data": {
+        "startup_wait_s": 5
+      },
+      "steps": [
+        "Run load.main with log capture",
+        "Count lines by pattern"
+      ],
+      "expected_results": [
+        "12 per-table lines with all 3 fields",
+        "1 summary line",
+        "1 start-up duration line"
+      ],
+      "tags": [
+        "observability"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::RefreshTests::test_one_log_line_per_table_and_summary_without_secrets",
+        "tests/commercial/test_load.py::StartupAndPrecheckTests::test_startup_uses_startup_timeout_not_statement_timeout"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:35:59.482826+00:00",
+        "duration_ms": 838,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 838,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-34",
+      "title": "Statement timeout 60 s and provisional 300 s start-up default are applied",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-NFR-performance",
+      "given": "no start-up timeout override and T-10 unmeasured (C-1, C-4)",
+      "when": "the load builds the Warehouse and calls ensure_running",
+      "then": "statement timeout is 60 s and start-up timeout is the DBX-01 provisional 300 s, separate from each other",
+      "objective": "Verify the automatable part of C-1/C-4: separate timeouts with the provisional default.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Warehouse constructor and ensure_running patched to record arguments"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run load.main with no timeout overrides",
+        "Read recorded timeout arguments"
+      ],
+      "expected_results": [
+        "Statement timeout 60",
+        "Start-up timeout 300",
+        "The two values are independent parameters"
+      ],
+      "tags": [
+        "C-1",
+        "C-4",
+        "timeouts"
+      ],
+      "flow_path": [
+        "tests/commercial/test_deploy.py",
+        "tests/commercial/test_load.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load.py::StartupAndPrecheckTests::test_startup_uses_startup_timeout_not_statement_timeout",
+        "tests/commercial/test_deploy.py::SettingsTests::test_defaults",
+        "tests/commercial/test_deploy.py::SettingsTests::test_timeouts_from_flag_and_env"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:36:00.321802+00:00",
+        "duration_ms": 1883,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 1883,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    }
+  ]
+}

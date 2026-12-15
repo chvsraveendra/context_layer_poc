@@ -1,0 +1,70 @@
+{
+  "story_id": "DBX-02",
+  "layer": "performance",
+  "test_cases": [
+    {
+      "id": "DBX-02-TC-35",
+      "title": "Statement count is bounded: no per-row statements, batches of 500",
+      "type": "performance",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "DBX-02-NFR-performance",
+      "given": "the real ~380-row dataset and a counting fake Warehouse",
+      "when": "the load runs",
+      "then": "statements total at most DESCRIBE + TRUNCATE + ceil(rows/500) INSERT + COUNT per table; wall time with the fake is well under 120 s",
+      "objective": "Verify no N+1 fan-out; the 120 s budget against a real warehouse is checked manually (TC-48).",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src",
+        "Counting fake Warehouse with zero latency"
+      ],
+      "test_data": {
+        "rows": "~380",
+        "batch_size": 500,
+        "budget_s": 120
+      },
+      "steps": [
+        "Run load.main with the counting fake",
+        "Count statements per kind and per table",
+        "Measure elapsed time"
+      ],
+      "expected_results": [
+        "Per table: 1 DESCRIBE, 1 TRUNCATE, ceil(rows/500) INSERT, 1 COUNT",
+        "Total statements at most 4 x 12 plus extra batches",
+        "Elapsed time under 120 s"
+      ],
+      "tags": [
+        "no-n-plus-1",
+        "batching"
+      ],
+      "flow_path": "tests/commercial/test_load.py",
+      "flow_nodes": [
+        "tests/commercial/test_load.py::RefreshTests::test_total_statements_for_the_12_table_plan_is_26",
+        "tests/commercial/test_load.py::RefreshTests::test_batches_are_at_most_500_rows"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:36:02.205327+00:00",
+        "duration_ms": 900,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 900,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "budget": {
+          "target": "<= DESCRIBE+TRUNCATE+ceil(rows/500) INSERT+COUNT per table (<= 4x12 plus extra batches); fake-warehouse time < 120 s",
+          "measured": "26 statements for the 12-table plan; < 1 s",
+          "budget_pass": true
+        }
+      }
+    }
+  ]
+}

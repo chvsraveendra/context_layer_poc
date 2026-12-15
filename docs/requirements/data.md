@@ -24,3 +24,29 @@ shape:   # filled by DBX-01 PLAN; pinned to build.project() by tests/commercial/
     commercial_utilization_fact: "coverage_record_id STRING, plan_id STRING, product_id STRING, report_month STRING, utilization_units BIGINT, source_sheet STRING"
   loading_note: "report_month is STRING: DBX-02 loads it as text. Rebate measures are DOUBLE: int values in the source cast losslessly."
 ```
+
+### offline-added-columns
+```yaml
+produced_by: manual, added to pharma.commercial in Databricks outside DBX-01 (not in gold_types.py or the ontology)
+consumed_by: [DBX-02]
+verified: discover-schema on profile lifesciences, 2026-12-14
+types_authority: workspace (user-confirmed 2026-12-14); contract BIGINT/DOUBLE applies to DBX-01 columns only
+mapping_home: ontology/commercial/offline_columns.json (DBX-02-owned; not in build.project() or gold_types.py)
+join_keys:   # workbook sheet: key column used to attach offline values to gold rows
+  Optum Claims Sample: "Aggregate_ID"
+  ESI Ascent Sample: "Settlement_ID"
+  IQVIA Rx Sample: "Record_ID"
+  Caremark Sample: "Coverage_Record_ID"
+columns:   # table: column TYPE; all STRING as observed
+  commercial_claims_fact: "synthetic_ndc STRING, paid_rate STRING, allowed_amount_usd STRING, patient_oop_usd STRING"
+  commercial_rebate_fact: "brand_name STRING"
+  commercial_rx_fact: "brand_name STRING"
+  commercial_coverage_fact: "synthetic_ndc STRING, pa_required STRING, utilization_units STRING, illustrative_rebate_usd STRING"
+source_mapping:   # workbook sheet: Source_Column -> target column
+  Optum Claims Sample: "Synthetic_NDC -> synthetic_ndc, Paid_Rate -> paid_rate, Allowed_Amount_USD -> allowed_amount_usd, Patient_OOP_USD -> patient_oop_usd"
+  ESI Ascent Sample: "Brand_Name -> brand_name"
+  IQVIA Rx Sample: "Brand_Name -> brand_name"
+  Caremark Sample: "Synthetic_NDC -> synthetic_ndc, PA_Required -> pa_required, Illustrative_Rebate_USD -> illustrative_rebate_usd, Utilization_Units -> utilization_units"
+unmapped_in_workspace: none   # every workbook data column has a target column in a gold table
+note: "synthetic_ndc is on commercial_product, commercial_claims_fact and commercial_coverage_fact. DBX-02 must load the claims columns, brand_name on the rebate and Rx facts, and the coverage columns."
+```

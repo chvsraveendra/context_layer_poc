@@ -50,6 +50,68 @@ uv run pytest             # unit tests
 
 CI runs the same four steps on Python 3.12: `.github/workflows/ci.yml`.
 
+## Deploy to Unity Catalog
+
+```bash
+uv run context-layer-deploy --profile <cli-profile> --warehouse-id <id>
+```
+
+Creates the catalog, the schema and the 12 gold Delta tables with `CREATE ... IF NOT EXISTS`, so
+reruns are safe. Table list comes from the ontology; column types from
+`src/context_layer/commercial/gold_types.py`. The workbook is not read.
+
+Each setting resolves flag, then env var, then default. An empty value counts as unset.
+
+| Flag | Env var | Default |
+|---|---|---|
+| `--profile` | `DATABRICKS_CONFIG_PROFILE` | none, required |
+| `--warehouse-id` | `CONTEXT_LAYER_WAREHOUSE_ID` | none, required |
+| `--catalog` | `CONTEXT_LAYER_CATALOG` | `pharma` |
+| `--schema` | `CONTEXT_LAYER_SCHEMA` | `commercial` |
+| `--startup-timeout` | `CONTEXT_LAYER_STARTUP_TIMEOUT_S` | `300` seconds |
+| `--statement-timeout` | `CONTEXT_LAYER_STATEMENT_TIMEOUT_S` | `60` seconds |
+| `--config` | none | `ontology/commercial` |
+
+Auth is a Databricks CLI profile name only. No token or credential is accepted as a flag or env
+var, and none is logged. Catalog and schema must match `[A-Za-z_][A-Za-z0-9_]*`. Timeouts must be
+whole seconds greater than 0.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | All objects deployed (created or already present) |
+| 1 | Configuration error: missing or invalid setting, unreadable ontology, DDL not buildable, SDK or profile unavailable. Nothing was sent. |
+| 4 | Warehouse did not reach RUNNING within the start-up timeout, or could not be started |
+| 3 | A statement failed. Stops at the first failure; earlier objects stay created. |
+
+## Load gold tables
+
+```bash
+uv run context-layer-load --profile <cli-profile> --warehouse-id <id> --workbook <path/to.xlsx>
+```
+
+Run the deploy first. The load validates the ontology config, runs QA checks Q01–Q08 and checks
+the offline columns, all before connecting. It then loads the 12 gold tables.
+
+It takes every deploy flag and env var in the table above, plus `--workbook` (default
+`data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx`). `--help` shows the deploy text and
+does not list `--workbook`. Settings, auth and timeouts behave as for deploy.
+
+Full refresh, not atomic: per table the load runs `TRUNCATE`, then batched `INSERT`. After all
+tables load, one `UNION ALL` `COUNT(*)` query reconciles every table against its expected row count.
+A failure leaves earlier tables loaded and the failing table empty or partly filled; a rerun converges.
+
+Offline columns are declared in `ontology/commercial/offline_columns.json`. They are not created
+by deploy. Add each column to its table manually first. Before any write the load runs one
+`information_schema.columns` query over all target tables and exits 1 if a target column is missing.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | All tables loaded and reconciled |
+| 1 | Configuration error: missing or invalid setting, unreadable workbook or ontology, ontology validation error, duplicate join key, or target column missing. Nothing was written. |
+| 2 | QA gate failed (Q01–Q08). Nothing was written. |
+| 3 | A statement failed (stops at the first failure), or a table's row count did not match after load (every mismatched table is reported). |
+| 4 | Warehouse did not reach RUNNING within the start-up timeout, or could not be started |
+
 ## Layout
 
 | Path | Purpose |

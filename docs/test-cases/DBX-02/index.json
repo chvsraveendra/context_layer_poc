@@ -1,0 +1,57 @@
+{
+  "schema_version": 4,
+  "story_id": "DBX-02",
+  "counts": {
+    "total": 49,
+    "automatable": 44,
+    "manual": 5,
+    "by_type": {"integration": 35, "e2e": 1, "performance": 4, "security": 5, "contract": 4}
+  },
+  "files": {
+    "DBX-02-TC-01": "integration.json", "DBX-02-TC-02": "integration.json", "DBX-02-TC-03": "integration.json", "DBX-02-TC-04": "integration.json",
+    "DBX-02-TC-05": "integration.json", "DBX-02-TC-06": "integration.json", "DBX-02-TC-07": "integration.json", "DBX-02-TC-08": "integration.json",
+    "DBX-02-TC-09": "integration.json", "DBX-02-TC-10": "integration.json", "DBX-02-TC-11": "integration.json", "DBX-02-TC-12": "integration.json",
+    "DBX-02-TC-13": "integration.json", "DBX-02-TC-14": "integration.json", "DBX-02-TC-15": "integration.json", "DBX-02-TC-16": "integration.json",
+    "DBX-02-TC-17": "integration.json", "DBX-02-TC-18": "integration.json", "DBX-02-TC-19": "integration.json", "DBX-02-TC-20": "integration.json",
+    "DBX-02-TC-21": "integration.json", "DBX-02-TC-22": "integration.json", "DBX-02-TC-23": "integration.json", "DBX-02-TC-24": "integration.json",
+    "DBX-02-TC-25": "integration.json", "DBX-02-TC-26": "integration.json", "DBX-02-TC-27": "integration.json", "DBX-02-TC-28": "integration.json",
+    "DBX-02-TC-29": "integration.json", "DBX-02-TC-30": "integration.json", "DBX-02-TC-31": "integration.json", "DBX-02-TC-32": "integration.json",
+    "DBX-02-TC-33": "integration.json", "DBX-02-TC-34": "integration.json",
+    "DBX-02-TC-35": "performance.json",
+    "DBX-02-TC-36": "security.json", "DBX-02-TC-37": "security.json", "DBX-02-TC-38": "security.json", "DBX-02-TC-39": "security.json", "DBX-02-TC-40": "security.json",
+    "DBX-02-TC-41": "contract.json", "DBX-02-TC-42": "contract.json", "DBX-02-TC-43": "contract.json", "DBX-02-TC-44": "contract.json",
+    "DBX-02-TC-45": "manual.json", "DBX-02-TC-46": "manual.json", "DBX-02-TC-47": "manual.json", "DBX-02-TC-48": "manual.json", "DBX-02-TC-49": "manual.json"
+  },
+  "coverage_audit": {
+    "acceptance_criteria": [
+      {"id": "DBX-02-AC-1", "covered_by": ["DBX-02-TC-01"]},
+      {"id": "DBX-02-AC-2", "covered_by": ["DBX-02-TC-03", "DBX-02-TC-04", "DBX-02-TC-05"]},
+      {"id": "DBX-02-AC-3", "covered_by": ["DBX-02-TC-06", "DBX-02-TC-47"]},
+      {"id": "DBX-02-AC-4", "covered_by": ["DBX-02-TC-07", "DBX-02-TC-08"]},
+      {"id": "DBX-02-AC-5", "covered_by": ["DBX-02-TC-09", "DBX-02-TC-10"]},
+      {"id": "DBX-02-AC-6", "covered_by": ["DBX-02-TC-11"]},
+      {"id": "DBX-02-AC-7", "covered_by": ["DBX-02-TC-36", "DBX-02-TC-37"]},
+      {"id": "DBX-02-AC-8", "covered_by": ["DBX-02-TC-12", "DBX-02-TC-13"]},
+      {"id": "DBX-02-AC-9", "covered_by": ["DBX-02-TC-14", "DBX-02-TC-15", "DBX-02-TC-16", "DBX-02-TC-17", "DBX-02-TC-18"]}
+    ],
+    "functional_requirements": [
+      {"id": "DBX-02-FR-1", "covered_by": ["DBX-02-TC-29", "DBX-02-TC-30", "DBX-02-TC-31", "DBX-02-TC-41"]},
+      {"id": "DBX-02-FR-2", "covered_by": ["DBX-02-TC-02", "DBX-02-TC-20", "DBX-02-TC-21"]},
+      {"id": "DBX-02-FR-3", "covered_by": ["DBX-02-TC-19", "DBX-02-TC-22", "DBX-02-TC-23", "DBX-02-TC-24", "DBX-02-TC-25", "DBX-02-TC-26", "DBX-02-TC-42", "DBX-02-TC-43"]},
+      {"id": "DBX-02-FR-4", "covered_by": ["DBX-02-TC-27", "DBX-02-TC-28", "DBX-02-TC-44", "DBX-02-TC-49"]},
+      {"id": "DBX-02-FR-5", "covered_by": ["DBX-02-TC-32"]}
+    ],
+    "non_functional_requirements": [
+      {"id": "DBX-02-NFR-performance", "covered_by": ["DBX-02-TC-34", "DBX-02-TC-35", "DBX-02-TC-45", "DBX-02-TC-46", "DBX-02-TC-48"]},
+      {"id": "DBX-02-NFR-security", "covered_by": ["DBX-02-TC-38", "DBX-02-TC-39", "DBX-02-TC-40"]},
+      {"id": "DBX-02-NFR-observability", "covered_by": ["DBX-02-TC-33"]}
+    ],
+    "research_conditions": [
+      {"id": "C-1", "covered_by": ["DBX-02-TC-34", "DBX-02-TC-45"], "note": "TC-45 manual/deferred: needs live STOPPED warehouse"},
+      {"id": "C-2", "covered_by": ["DBX-02-TC-22", "DBX-02-TC-23", "DBX-02-TC-24", "DBX-02-TC-25", "DBX-02-TC-26"]},
+      {"id": "C-3", "covered_by": ["DBX-02-TC-27", "DBX-02-TC-28", "DBX-02-TC-49"]},
+      {"id": "C-4", "covered_by": ["DBX-02-TC-34", "DBX-02-TC-46"], "note": "TC-46 manual/deferred: DBX-01 T-10 open"}
+    ],
+    "uncovered": []
+  }
+}

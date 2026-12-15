@@ -1,0 +1,15 @@
+{
+  "_comment": "Columns added by hand to the pharma.commercial gold tables outside DBX-01. Not in build.project() or gold_types.py. Workspace types are authoritative (all STRING). Contract: docs/requirements/data.md#offline-added-columns, ADR-0006. join_key is the workbook key column used to attach a value to the gold row with the same key.",
+  "offline_columns": [
+    {"sheet": "Optum Claims Sample", "source_column": "Synthetic_NDC", "table": "commercial_claims_fact", "column": "synthetic_ndc", "type": "STRING", "join_key": "Aggregate_ID"},
+    {"sheet": "Optum Claims Sample", "source_column": "Paid_Rate", "table": "commercial_claims_fact", "column": "paid_rate", "type": "STRING", "join_key": "Aggregate_ID"},
+    {"sheet": "Optum Claims Sample", "source_column": "Allowed_Amount_USD", "table": "commercial_claims_fact", "column": "allowed_amount_usd", "type": "STRING", "join_key": "Aggregate_ID"},
+    {"sheet": "Optum Claims Sample", "source_column": "Patient_OOP_USD", "table": "commercial_claims_fact", "column": "patient_oop_usd", "type": "STRING", "join_key": "Aggregate_ID"},
+    {"sheet": "ESI Ascent Sample", "source_column": "Brand_Name", "table": "commercial_rebate_fact", "column": "brand_name", "type": "STRING", "join_key": "Settlement_ID"},
+    {"sheet": "IQVIA Rx Sample", "source_column": "Brand_Name", "table": "commercial_rx_fact", "column": "brand_name", "type": "STRING", "join_key": "Record_ID"},
+    {"sheet": "Caremark Sample", "source_column": "Synthetic_NDC", "table": "commercial_coverage_fact", "column": "synthetic_ndc", "type": "STRING", "join_key": "Coverage_Record_ID"},
+    {"sheet": "Caremark Sample", "source_column": "PA_Required", "table": "commercial_coverage_fact", "column": "pa_required", "type": "STRING", "join_key": "Coverage_Record_ID"},
+    {"sheet": "Caremark Sample", "source_column": "Utilization_Units", "table": "commercial_coverage_fact", "column": "utilization_units", "type": "STRING", "join_key": "Coverage_Record_ID"},
+    {"sheet": "Caremark Sample", "source_column": "Illustrative_Rebate_USD", "table": "commercial_coverage_fact", "column": "illustrative_rebate_usd", "type": "STRING", "join_key": "Coverage_Record_ID"}
+  ]
+}
