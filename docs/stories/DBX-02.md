@@ -20,6 +20,7 @@ As a Data Engineer, I want a Python entry point that loads the workbook's gold d
 6. Given a table list, when the load runs, then the tables are derived from ontology config (entities with non-null `gold_table`), not a hardcoded list.
 7. Given the load runs, when it connects, then it sends Databricks SQL to a SQL warehouse using credentials resolved by env var or profile name; no credential literal appears in code, config, or logs.
 8. Given a transient SQL warehouse error, when a statement fails, then it is retried up to the bounded attempt limit with exponential backoff and jitter, then fails with a non-zero exit.
+9. Given the offline-added columns in `docs/requirements/data.md#offline-added-columns`, when the load runs, then each listed workbook column is written to its target column in the table that holds it; a workbook column with no target is reported in the log, not dropped silently.
 
 ## Non-functional requirements
 
@@ -31,7 +32,7 @@ As a Data Engineer, I want a Python entry point that loads the workbook's gold d
 
 ## Dependencies
 
-- Upstream: DBX-01 via contract `gold-delta-schema` (`docs/requirements/data.md`) — location `<catalog>.<schema>.<gold_table>`, 12 managed Delta tables, columns same names/order as `build.project(entity)` output (facts add `source_sheet`). Buildable against a stubbed schema.
+- Upstream: DBX-01 via contract `gold-delta-schema` (`docs/requirements/data.md`) — location `<catalog>.<schema>.<gold_table>`, 12 managed Delta tables, columns same names/order as `build.project(entity)` output (facts add `source_sheet`). Buildable against a stubbed schema. Also `offline-added-columns` (`docs/requirements/data.md`): columns present in the workspace tables but not produced by DBX-01 (claims synthetic_ndc, paid_rate, allowed_amount_usd, patient_oop_usd; brand_name on rebate and Rx facts; coverage synthetic_ndc, pa_required, utilization_units, illustrative_rebate_usd).
 - Downstream: none.
 
 ## Test mapping
@@ -41,6 +42,10 @@ As a Data Engineer, I want a Python entry point that loads the workbook's gold d
 - Manual: run against a real SQL warehouse twice and confirm identical row counts.
 
 ## Clarifications
+
+- (a) Resolved (best decision, user-delegated): offline-column mapping lives in `ontology/commercial/offline_columns.json`, owned by DBX-02. Not in `build.project()` or `gold_types.py`.
+- (b) Resolved (user confirmed): Caremark `Synthetic_NDC` maps to `commercial_coverage_fact.synthetic_ndc`.
+- (c) Resolved (user): workspace types are authoritative for offline columns (STRING as observed). Contract BIGINT/DOUBLE applies to DBX-01 columns only.
 
 ## Decision log
 
@@ -54,3 +59,8 @@ As a Data Engineer, I want a Python entry point that loads the workbook's gold d
 - 2026-12-14 Statement timeout: 60 s — assumption, source required explicit timeouts without a value
 - 2026-12-14 Insert batch size: 500 rows per statement — assumption, source said "batched INSERT" without size
 - 2026-12-14 Reconciliation mismatch: non-zero exit — assumption, source required reconciliation but not its failure behaviour
+- 2026-12-14 Offline-column mapping home: `ontology/commercial/offline_columns.json`, DBX-02-owned (best decision, user-delegated; clarification a)
+- 2026-12-14 Offline-column types: workspace authoritative, STRING as observed (user; clarification c)
+- 2026-12-14 Caremark `Synthetic_NDC` → `commercial_coverage_fact.synthetic_ndc` (user confirmed; clarification b)
+- 2026-12-14 Join key per sheet = gold key: claims `Aggregate_ID`, rebate `Settlement_ID`, Rx `Record_ID`, coverage `Coverage_Record_ID` (user chose recommendation; recorded in data.md#offline-added-columns)
+- 2026-12-14 Exit code 2 stays build `EXIT_QA` (AC 2). DBX-01 warehouse start-up moves 2 → 4 (DBX-01 D-03 superseded; user chose recommendation)

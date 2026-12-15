@@ -9,8 +9,7 @@
 
 | kind (http/rpc/cli/event/export) | identifier | handler (see file:line) | contract |
 |---|---|---|---|
-
-N/A — no python source files exist yet; `git ls-files` lists no `.py` outside `.venv/`, and `docs/requirements/` is absent.
+| cli | `context-layer-load` (`[project.scripts]`) | `src/context_layer/commercial/load.py:main` | — |
 
 - [generic] Python surfaces are HTTP routes, CLI entry points (`[project.scripts]`), event handlers, or public module APIs; add one row per surface when it ships.
 - [proposed] Add these kinds when they ship: `mcp` (one row per tool, identifier `<server>.<tool>`), `hook` (identifier = settings event + matcher + file), `cli` (`scripts/<name>.py` or `[project.scripts]` name).

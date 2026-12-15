@@ -45,9 +45,26 @@ class Relation:
 
 
 @dataclass(frozen=True)
+class OfflineColumn:
+    """A gold column added by hand in the workspace, loaded from a workbook column.
+
+    Workspace types are authoritative (all STRING); these never enter build.project() or
+    gold_types.py (ADR-0006, docs/requirements/data.md#offline-added-columns).
+    """
+
+    sheet: str
+    source_column: str
+    table: str
+    column: str
+    type: str
+    join_key: str  # workbook key column that attaches the value to a gold row
+
+
+@dataclass(frozen=True)
 class Ontology:
     entities: Mapping[str, Entity]
     relations: tuple[Relation, ...]
+    offline_columns: tuple[OfflineColumn, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -78,7 +95,20 @@ def load(config_dir: Path) -> Ontology:
     relations = tuple(
         Relation(r["subject"], r["predicate"], r["object"]) for r in relations_raw["relations"]
     )
-    return Ontology(entities=entities, relations=relations)
+    # Named read, never a glob: offline_columns.json is not an entity file (ADR-0006).
+    offline_raw = json.loads((config_dir / "offline_columns.json").read_text(encoding="utf-8"))
+    offline = tuple(
+        OfflineColumn(
+            sheet=o["sheet"],
+            source_column=o["source_column"],
+            table=o["table"],
+            column=o["column"],
+            type=o["type"],
+            join_key=o["join_key"],
+        )
+        for o in offline_raw["offline_columns"]
+    )
+    return Ontology(entities=entities, relations=relations, offline_columns=offline)
 
 
 def validate(onto: Ontology, sheets: Sheets) -> Report:

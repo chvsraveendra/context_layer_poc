@@ -1,0 +1,238 @@
+{
+  "story_id": "DBX-02",
+  "layer": "contract",
+  "test_cases": [
+    {
+      "id": "DBX-02-TC-41",
+      "title": "Exit-code set is fixed and never shares a code with a different meaning",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-1",
+      "given": "load.EXIT_* and build.EXIT_* constants",
+      "when": "they are compared",
+      "then": "OK=0, CONFIG=1, build EXIT_QA=2, EXIT_STATEMENT=3, EXIT_WAREHOUSE=4; any shared value has the same meaning in both modules",
+      "objective": "Verify the exit-code contract.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src"
+      ],
+      "test_data": {
+        "expected": {
+          "OK": 0,
+          "CONFIG": 1,
+          "QA": 2,
+          "STATEMENT": 3,
+          "WAREHOUSE": 4
+        }
+      },
+      "steps": [
+        "Import load, build and deploy",
+        "Collect EXIT_* values and names",
+        "Assert set equality with expected"
+      ],
+      "expected_results": [
+        "Set equals expected",
+        "No value maps to two meanings",
+        "deploy.EXIT_WAREHOUSE equals 4"
+      ],
+      "tags": [
+        "exit-codes"
+      ],
+      "flow_path": "tests/commercial/test_load_contract.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_contract.py::ExitCodeContractTest"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:36:06.740308+00:00",
+        "duration_ms": 567,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 567,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-42",
+      "title": "offline_columns.json matches the data.md offline-added-columns contract",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-3",
+      "given": "ontology/commercial/offline_columns.json and docs/requirements/data.md#offline-added-columns",
+      "when": "entries are compared",
+      "then": "exactly 10 entries (claims 4, rebate 1, Rx 1, coverage 4), each with sheet, source column, target table, target column, type STRING, join key equal to the gold key",
+      "objective": "Verify mapping completeness and shape, including Caremark Synthetic_NDC to commercial_coverage_fact.synthetic_ndc.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src"
+      ],
+      "test_data": {
+        "join_keys": {
+          "Optum Claims Sample": "Aggregate_ID",
+          "ESI Ascent Sample": "Settlement_ID",
+          "IQVIA Rx Sample": "Record_ID",
+          "Caremark Sample": "Coverage_Record_ID"
+        }
+      },
+      "steps": [
+        "Load offline_columns.json",
+        "Group entries by target table",
+        "Compare to the data.md source_mapping and join_keys"
+      ],
+      "expected_results": [
+        "10 entries; per table counts 4/1/1/4",
+        "All types STRING",
+        "Join keys match",
+        "Caremark Synthetic_NDC targets commercial_coverage_fact.synthetic_ndc"
+      ],
+      "tags": [
+        "schema",
+        "offline-columns"
+      ],
+      "flow_path": "tests/commercial/test_load_contract.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_contract.py::OfflineColumnsContractTest"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:36:07.307572+00:00",
+        "duration_ms": 591,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 591,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-43",
+      "title": "ontology.load reads offline_columns.json by explicit named read; entities.json unchanged",
+      "type": "contract",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-3",
+      "given": "the ontology loader and entities.json",
+      "when": "ontology.load runs and entities.json is hashed against baseline",
+      "then": "offline_columns is available by name; no glob picks it up as an entity file; entities.json is byte-identical",
+      "objective": "Verify the config is read explicitly and existing ontology behaviour is unchanged.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src"
+      ],
+      "test_data": {},
+      "steps": [
+        "Call ontology.load",
+        "Check offline mapping is exposed under its own name",
+        "Run existing ontology tests",
+        "Diff entities.json against git HEAD"
+      ],
+      "expected_results": [
+        "Offline mapping present",
+        "Existing ontology tests pass",
+        "entities.json diff empty"
+      ],
+      "tags": [
+        "regression",
+        "ontology"
+      ],
+      "flow_path": "tests/commercial/test_load_contract.py",
+      "flow_nodes": [
+        "tests/commercial/test_load_contract.py::OfflineColumnsNamedReadTest"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:36:07.898647+00:00",
+        "duration_ms": 563,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 563,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    },
+    {
+      "id": "DBX-02-TC-44",
+      "title": "Required target columns equal gold-delta-schema columns plus offline columns",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "DBX-02-FR-4",
+      "given": "build.project() column lists, the DBX-01 DDL column list and offline_columns.json",
+      "when": "the required-column set per table is computed",
+      "then": "it equals project() columns (facts incl. source_sheet) plus that table's offline targets, in a DBX-01-DDL-compatible order",
+      "objective": "Verify the DESCRIBE pre-check's required set matches the upstream contract.",
+      "preconditions": [
+        "Repo checkout; PYTHONPATH=src"
+      ],
+      "test_data": {},
+      "steps": [
+        "Compute required columns per table via the load module",
+        "Compute project() columns and DBX-01 DDL columns",
+        "Compare sets"
+      ],
+      "expected_results": [
+        "DDL columns subset of required set",
+        "Required minus DDL equals offline targets exactly",
+        "12 tables checked"
+      ],
+      "tags": [
+        "contract",
+        "gold-delta-schema"
+      ],
+      "flow_path": [
+        "tests/commercial/test_gold_schema_contract.py",
+        "tests/commercial/test_load_contract.py"
+      ],
+      "flow_nodes": [
+        "tests/commercial/test_load_contract.py::RequiredColumnsContractTest",
+        "tests/commercial/test_gold_schema_contract.py"
+      ],
+      "last_run": {
+        "started_at": "2026-12-15T05:36:08.462221+00:00",
+        "duration_ms": 648,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 648,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0
+      }
+    }
+  ]
+}

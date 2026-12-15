@@ -20,7 +20,7 @@ src/context_layer/commercial/
 │   - public: GOLD_TYPES
 └── deploy.py
     - input:  argv, env, ontology/commercial/entities.json (via ontology.load), gold_types
-    - output: exit code 0 ok | 1 config | 2 warehouse start-up | 3 statement failure; stderr log lines
+    - output: exit code 0 ok | 1 config | 4 warehouse start-up | 3 statement failure; stderr log lines
     - public: main(argv) -> int, EXIT_*, Warehouse (Protocol: ensure_running, execute, list_tables),
               Settings, resolve_settings(argv, env), table_names(ontology), create_table_sql(...),
               run_deploy(settings, warehouse, sleep, rng) -> Summary, TransientError, PermanentError

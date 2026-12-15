@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "story_id": "DBX-02",
+  "generated_by": "arh-plan-implementation",
+  "generated_at": "2026-12-14T19:00:00Z",
+  "file_plan": {
+    "F-01": {
+      "action": "create",
+      "path": "ontology/commercial/offline_columns.json",
+      "reason": "10 offline column mappings: sheet, source column, table, column, type STRING, join key (D-03, ADR-0006)"
+    },
+    "F-02": {
+      "action": "modify",
+      "path": "src/context_layer/commercial/ontology.py",
+      "reason": "OfflineColumn dataclass, Ontology.offline_columns field (default ()), named read of offline_columns.json in load() (registration site for F-01)"
+    },
+    "F-03": {
+      "action": "modify",
+      "path": "src/context_layer/commercial/deploy.py",
+      "reason": "SdkWarehouse.query via shared private run method, _default_connect return annotation, stale exit-code docstring (D-05)"
+    },
+    "F-04": {
+      "action": "create",
+      "path": "src/context_layer/commercial/load.py",
+      "reason": "gating, offline attach, uniqueness and DESCRIBE pre-checks, literals, batching, full refresh, reconciliation, main() (D-01..D-07)"
+    },
+    "F-05": {
+      "action": "modify",
+      "path": "pyproject.toml",
+      "reason": "add context-layer-load script entry (registration site for F-04); no new dependency"
+    },
+    "F-06": {
+      "action": "modify",
+      "path": "docs/config/project-commands.yaml",
+      "reason": "preflight: add context-layer-load --help smoke (config drift)"
+    },
+    "F-07": {
+      "action": "modify",
+      "path": "README.md",
+      "reason": "load command, flags, env vars, exit codes 0-4, manual offline column add, offline_columns.json purpose, provisional start-up timeout note (docs T1)"
+    },
+    "F-08": {
+      "action": "create",
+      "path": "tests/commercial/test_load.py",
+      "reason": "unit + integration tests: literals, batching, gates, settings, DESCRIBE, refresh, retry, reconciliation, observability, budget counts"
+    },
+    "F-09": {
+      "action": "create",
+      "path": "tests/commercial/test_load_offline.py",
+      "reason": "offline attach, NULL on no match, unmapped logging, duplicate-key fail-closed, real-sheet uniqueness check (TC-14..19, 22..26)"
+    },
+    "F-10": {
+      "action": "create",
+      "path": "tests/commercial/test_load_security.py",
+      "reason": "no credential/host in output, static scan, statement kinds, literal escaping, patient guard (TC-36..40)"
+    },
+    "F-11": {
+      "action": "create",
+      "path": "tests/commercial/test_load_contract.py",
+      "reason": "offline_columns.json vs data.md, named read, exit-code set, required columns vs DDL (TC-41..44)"
+    },
+    "F-12": {
+      "action": "create",
+      "path": "tests/commercial/load_fakes.py",
+      "reason": "stateful recording FakeLoadWarehouse (DESCRIBE, TRUNCATE, INSERT, COUNT, failure injection) shared by load test files"
+    },
+    "F-13": {
+      "action": "modify",
+      "path": "tests/commercial/test_deploy.py",
+      "reason": "tests for SdkWarehouse.query; existing exit-4 tests stay unchanged (TC-31)"
+    },
+    "F-14": {
+      "action": "create",
+      "path": "docs/features/DBX-02/MANUAL-TESTS.md",
+      "reason": "records cold-start measurement (TC-45, TC-46) and live-warehouse runs (TC-47, TC-48, TC-49) including measured load time"
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "T-01",
+      "title": "Manual: measure warehouse cold start twice (DBX-01 T-10); record in MANUAL-TESTS.md",
+      "complexity": "S",
+      "predecessors": [],
+      "files": [
+        "F-14"
+      ],
+      "ac_refs": [],
+      "risk_refs": [
+        "R1"
+      ],
+      "notes": "Human-run, billable. Executes DBX-01 T-10 / TC-45 / TC-46 using context-layer-deploy (already built); DBX-02 does not close T-10, DBX-01 T-10 owns any change to DEFAULT_STARTUP_TIMEOUT_S in deploy.py. Record two cold-start durations and T-10 status here. If the workspace is unavailable the owner may close this task as 'provisional 300 s' (TC-46 path) so T-06 can proceed; the carry-forward stays visible in the README and validation report (C-1, C-4).",
+      "status": "done",
+      "completed_at": "2026-12-14T18:40:22Z",
+      "files_touched": [
+        "docs/features/DBX-02/MANUAL-TESTS.md"
+      ],
+      "reason": "cold start measured twice via context-layer-deploy: 3170 ms and 2984 ms (warehouse STOPPED before each)"
+    },
+    {
+      "task_id": "T-02",
+      "title": "Offline mapping: offline_columns.json, OfflineColumn + named read in ontology.load, contract tests",
+      "complexity": "M",
+      "predecessors": [],
+      "files": [
+        "F-01",
+        "F-02",
+        "F-11"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-9",
+        "DBX-02-FR-3"
+      ],
+      "risk_refs": [
+        "R4"
+      ],
+      "notes": "D-03/ADR-0006. 10 entries with the exact mapping in data.md#offline-added-columns, Caremark Synthetic_NDC -> commercial_coverage_fact.synthetic_ndc. ontology.py: frozen OfflineColumn(sheet, source_column, table, column, type, join_key); Ontology.offline_columns tuple default (); load() reads offline_columns.json by explicit path. Docstring states workspace STRING types are authoritative (REQUIREMENTS docs). Creates test_load_contract.py with TC-42, TC-43 (existing test_ontology.py and test_build.py must pass unchanged; entities.json byte-identical).",
+      "status": "done",
+      "completed_at": "2026-12-14T18:34:07Z",
+      "files_touched": [
+        "ontology/commercial/offline_columns.json",
+        "src/context_layer/commercial/ontology.py",
+        "tests/commercial/test_load_contract.py"
+      ],
+      "reason": "offline_columns.json (10 entries) + OfflineColumn + named read; contract tests TC-42/43; 87 tests pass"
+    },
+    {
+      "task_id": "T-03",
+      "title": "deploy.py: SdkWarehouse.query, _default_connect annotation, exit-code docstring; tests",
+      "complexity": "M",
+      "predecessors": [],
+      "files": [
+        "F-03",
+        "F-13"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-7",
+        "DBX-02-AC-8",
+        "DBX-02-FR-1"
+      ],
+      "risk_refs": [
+        "R5"
+      ],
+      "notes": "D-05. Extract execute's submit-poll-cancel body into a private method returning the final response; execute calls it and discards; query returns result.data_array or []; SDK error text still never surfaced (class name only). Existing SdkWarehouseTests and all DBX-01 exit-code tests must pass unchanged. Add query tests on stub SDK objects (rows returned, FAILED -> PermanentError, timeout -> TransientError). TC-31: existing test_deploy tests that assert EXIT_WAREHOUSE (4) stay and pass; no new deploy exit behaviour. Fix module docstring 0/1/2/3 -> 0/1/3/4.",
+      "status": "done",
+      "completed_at": "2026-12-14T18:33:34Z",
+      "files_touched": [
+        "src/context_layer/commercial/deploy.py",
+        "tests/commercial/test_deploy.py"
+      ],
+      "reason": "SdkWarehouse.query added; execute/query share _run; docstring 0/1/3/4; 75 tests pass"
+    },
+    {
+      "task_id": "T-04",
+      "title": "load.py part 1: literals, batching, table plans, offline attach, join-key uniqueness check (read-only on real sheets)",
+      "complexity": "M",
+      "predecessors": [
+        "T-02"
+      ],
+      "files": [
+        "F-04",
+        "F-08",
+        "F-09"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-1",
+        "DBX-02-AC-6",
+        "DBX-02-AC-9",
+        "DBX-02-FR-2",
+        "DBX-02-FR-3"
+      ],
+      "risk_refs": [
+        "R2",
+        "R4"
+      ],
+      "notes": "Pure functions, no warehouse: sql_literal(value, type) per D-04; insert_statements(catalog, schema, plan) with BATCH_SIZE=500 and explicit column list; plan_tables(onto, sheets) calls build.project via module attribute (tests patch it), derives tables from entities with non-null gold_table (dims first, config order), columns = GOLD_TYPES[table] + offline targets, attaches offline values by gold key and row source_sheet, str() of cell, NULL when no match; duplicate_keys(sheets, offline) returns (sheet, key column, value) for any key on more than one row; unmapped_columns(report.unmapped, offline) for the log. Module docstring. Creates test_load.py (literals incl. hostile value, 500/501/0 split, order, row count equals len(project().rows)) and test_load_offline.py with TC-26: the C-2 read-only check of the four real sheets (verified clean at plan time 2026-12-14: Aggregate_ID 100 rows, Settlement_ID 80, Record_ID 100, Coverage_Record_ID 100, no duplicates, no empty keys).",
+      "status": "done",
+      "completed_at": "2026-12-14T18:37:27Z",
+      "files_touched": [
+        "src/context_layer/commercial/load.py",
+        "tests/commercial/test_load.py",
+        "tests/commercial/test_load_offline.py"
+      ],
+      "reason": "load.py part 1: literals, batching, plan_tables, duplicate_keys, unmapped_columns; 116 tests pass"
+    },
+    {
+      "task_id": "T-05",
+      "title": "load.py part 2: settings, gates, offline validation, exit codes before any warehouse contact",
+      "complexity": "M",
+      "predecessors": [
+        "T-04"
+      ],
+      "files": [
+        "F-04",
+        "F-08"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-2",
+        "DBX-02-AC-4",
+        "DBX-02-AC-6",
+        "DBX-02-AC-7",
+        "DBX-02-FR-1",
+        "DBX-02-FR-5"
+      ],
+      "risk_refs": [
+        "R2",
+        "R5"
+      ],
+      "notes": "D-01, D-06. main(argv, env, connect, sleep, rng): own --workbook parser (allow_abbrev=False, add_help=False, errors raise ConfigError), remainder to deploy.resolve_settings; read workbook, ontology.load (OSError/ValueError -> exit 1, class name only), ontology.validate (exit 1), qa.run_all via module attribute (exit 2, log check ids), offline mapping validation (type STRING, target table is a gold fact with the join key in GOLD_TYPES, source column present in sheet; else exit 1), duplicate_keys (exit 1 naming sheet, key column, value), log unmapped workbook columns by name. EXIT_* reference build/deploy constants. Logging to stderr via module logger, profile name only. Tests TC-03, 04, 05, 11, 30, 32 using a connect that fails the test if called.",
+      "status": "done",
+      "completed_at": "2026-12-14T18:40:22Z",
+      "files_touched": [
+        "src/context_layer/commercial/load.py",
+        "tests/commercial/test_load.py"
+      ],
+      "reason": "settings, gates, offline validation, exit codes 0/1/2/3/4; 130 tests pass"
+    },
+    {
+      "task_id": "T-06",
+      "title": "load.py part 3: connect, start-up phase, DESCRIBE pre-check; fake warehouse",
+      "complexity": "M",
+      "predecessors": [
+        "T-05",
+        "T-03",
+        "T-01"
+      ],
+      "files": [
+        "F-04",
+        "F-08",
+        "F-12"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-7",
+        "DBX-02-FR-1",
+        "DBX-02-FR-4"
+      ],
+      "risk_refs": [
+        "R1",
+        "R3"
+      ],
+      "notes": "LoadWarehouse protocol (D-05); default connect = deploy._default_connect; ensure_running via deploy.with_retry with settings.startup_timeout_s (separate from statement_timeout_s; defaults 300 and 60 from deploy, C-1/C-4: provisional until T-01 records a measurement); failure -> exit 4, no statement, profile only in log; log startup_ms once; DESCRIBE TABLE for all tables before any write; required = GOLD_TYPES columns + offline targets, case-insensitive, stop at first '#' or blank row; missing -> exit 1 naming table and column, nothing written. Creates load_fakes.py: recording FakeLoadWarehouse with execute/query/ensure_running/list_tables, DESCRIBE answers, failure injection. Tests TC-27, 28, 29, 34.",
+      "status": "done",
+      "completed_at": "2026-12-14T18:42:01Z",
+      "files_touched": [
+        "src/context_layer/commercial/load.py",
+        "tests/commercial/test_load.py",
+        "tests/commercial/load_fakes.py"
+      ],
+      "reason": "connect, start-up (exit 4), DESCRIBE pre-check (exit 1, nothing written); 142 tests pass"
+    },
+    {
+      "task_id": "T-07",
+      "title": "load.py part 4: full refresh loop, retry, reconciliation, observability, summary",
+      "complexity": "M",
+      "predecessors": [
+        "T-06"
+      ],
+      "files": [
+        "F-04",
+        "F-08",
+        "F-12"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-1",
+        "DBX-02-AC-3",
+        "DBX-02-AC-5",
+        "DBX-02-AC-8",
+        "DBX-02-FR-2"
+      ],
+      "risk_refs": [
+        "R1",
+        "R4"
+      ],
+      "notes": "D-02, D-07. Per table in plan order: TRUNCATE, INSERT batches, SELECT COUNT(*) via query, each wrapped in deploy.with_retry with statement_timeout_s and injected sleep/rng; PermanentError or exhausted Transient -> exit 3 and no later table touched; reconciliation line per table, MISMATCH continues, exit 3 at end; summary line with totals and elapsed. Extend load_fakes.py with stateful TRUNCATE/INSERT parsing and COUNT. Tests TC-01, 02, 06, 07, 08, 09, 10, 12, 13, 20, 21, 33, 35 (35 = counting fake: per table 1 DESCRIBE, 1 TRUNCATE, ceil(rows/500) INSERT, 1 COUNT; 48 total on real data).",
+      "status": "done",
+      "completed_at": "2026-12-14T18:43:29Z",
+      "files_touched": [
+        "src/context_layer/commercial/load.py",
+        "tests/commercial/test_load.py"
+      ],
+      "reason": "refresh loop (TRUNCATE, INSERT batches, COUNT), retry, reconciliation exit 3; 151 tests pass"
+    },
+    {
+      "task_id": "T-08",
+      "title": "Offline-column integration tests: values per key, NULL on no match, unmapped logging, duplicate keys",
+      "complexity": "M",
+      "predecessors": [
+        "T-07"
+      ],
+      "files": [
+        "F-09"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-9",
+        "DBX-02-FR-3"
+      ],
+      "risk_refs": [
+        "R2"
+      ],
+      "notes": "Test-only. TC-14..17 compare INSERT values with workbook cells per key for all 10 columns; TC-18 temp workbook with Extra_Metric logged by sheet and name, absent from INSERTs, exit 0; TC-19 unmatched key gives four NULLs and unchanged count; TC-22..25 temp workbooks with a duplicated join key per sheet: exit 1, log names sheet, key, value, zero statements.",
+      "status": "done",
+      "completed_at": "2026-12-14T18:44:42Z",
+      "files_touched": [
+        "tests/commercial/test_load_offline.py"
+      ],
+      "reason": "offline integration tests via load.main (TC-14..19, 22..26); 163 tests pass; mypy clean"
+    },
+    {
+      "task_id": "T-09",
+      "title": "Security tests: no credential or host in output, static scan, statement kinds, escaping, patient guard",
+      "complexity": "M",
+      "predecessors": [
+        "T-07"
+      ],
+      "files": [
+        "F-10"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-7"
+      ],
+      "risk_refs": [
+        "R5"
+      ],
+      "notes": "Test-only. TC-36 sentinel token and host across start-up, statement, QA and success paths; TC-37 static scan of load.py, offline_columns.json and README load section for token-shaped literals, workspace host literal, hardcoded warehouse id; TC-38 only DESCRIBE/TRUNCATE/INSERT/SELECT COUNT statements; TC-39 hostile string stays inside one literal; TC-40 no qa.PATIENT_COLUMNS in INSERT or offline targets, PATIENT_COLUMNS unchanged. TC-37 README scan passes once T-12 lands; until then it scans the files that exist.",
+      "status": "done",
+      "completed_at": "2026-12-14T18:45:36Z",
+      "files_touched": [
+        "tests/commercial/test_load_security.py"
+      ],
+      "reason": "security tests TC-36..40; 173 tests pass; ruff/mypy clean"
+    },
+    {
+      "task_id": "T-10",
+      "title": "Contract tests: exit-code set and required columns vs DBX-01 DDL",
+      "complexity": "S",
+      "predecessors": [
+        "T-07",
+        "T-02"
+      ],
+      "files": [
+        "F-11"
+      ],
+      "ac_refs": [
+        "DBX-02-FR-1",
+        "DBX-02-FR-4"
+      ],
+      "risk_refs": [
+        "R5"
+      ],
+      "notes": "Test-only, extends the file T-02 created. TC-41 set of load/build/deploy EXIT_* equals OK 0, CONFIG 1, QA 2, STATEMENT 3, WAREHOUSE 4 with no value carrying two meanings, deploy.EXIT_WAREHOUSE == 4. TC-44 required columns per table minus DBX-01 DDL columns equals offline targets exactly, 12 tables.",
+      "status": "done",
+      "completed_at": "2026-12-14T18:44:34Z",
+      "files_touched": [
+        "tests/commercial/test_load_contract.py"
+      ],
+      "reason": "exit-code set and required-column contract tests (TC-41, TC-44); 20 pass"
+    },
+    {
+      "task_id": "T-11",
+      "title": "Register context-layer-load script and preflight smoke",
+      "complexity": "S",
+      "predecessors": [
+        "T-07"
+      ],
+      "files": [
+        "F-05",
+        "F-06"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-1"
+      ],
+      "risk_refs": [],
+      "notes": "pyproject.toml [project.scripts]: context-layer-load = context_layer.commercial.load:main. No dependency change, so uv.lock is untouched. project-commands.yaml preflight: append uv run context-layer-load --help. Run the preflight list after.",
+      "status": "done",
+      "completed_at": "2026-12-14T18:44:24Z",
+      "files_touched": [
+        "pyproject.toml",
+        "docs/config/project-commands.yaml"
+      ],
+      "reason": "context-layer-load script and preflight import; --help shows deploy text"
+    },
+    {
+      "task_id": "T-12",
+      "title": "docs(readme): load command, flags, env vars, exit codes, manual column add, offline_columns.json",
+      "complexity": "S",
+      "predecessors": [
+        "T-07",
+        "T-11"
+      ],
+      "files": [
+        "F-07"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-4",
+        "DBX-02-AC-7"
+      ],
+      "risk_refs": [
+        "R1",
+        "R3",
+        "R5"
+      ],
+      "notes": "Root README only. New section after Deploy: command, --workbook flag, reuse of the deploy flags and env vars (no new env var), exit codes 0/1/2/3/4 (3 includes reconciliation mismatch; DBX-01 start-up is 4), non-atomic refresh caveat (ADR-0005), the 10 offline columns with ALTER TABLE ... ADD COLUMNS statements for a fresh target (C-3), offline_columns.json purpose and STRING authority, start-up timeout is the DBX-01 provisional 300 s until DBX-01 T-10 is closed (TC-46). Update Status table and Layout rows (load.py, offline_columns.json). Values taken from load.py. No host, token or warehouse id literal.",
+      "status": "done",
+      "completed_at": "2026-12-14T18:46:11Z",
+      "files_touched": [
+        "README.md"
+      ],
+      "reason": "load section added; flags and exit codes checked against load.py"
+    },
+    {
+      "task_id": "T-13",
+      "title": "Manual: run load twice on the real warehouse; record counts, load time, fresh-target check",
+      "complexity": "S",
+      "predecessors": [
+        "T-01",
+        "T-11",
+        "T-12"
+      ],
+      "files": [
+        "F-14"
+      ],
+      "ac_refs": [
+        "DBX-02-AC-3",
+        "DBX-02-AC-5"
+      ],
+      "risk_refs": [
+        "R1",
+        "R3"
+      ],
+      "notes": "Human-run, billable. TC-47 two runs, exit 0 both, identical counts equal to reconciliation, no host or token in output; TC-48 load time on a RUNNING warehouse under 120 s, recorded (D-07 fallback applies if exceeded); TC-49 scratch schema override: first run exit 1 naming a missing column with 12 tables empty, then README column add, second run exit 0. Append results to MANUAL-TESTS.md.",
+      "status": "done",
+      "completed_at": "2026-12-15T05:28:52Z",
+      "files_touched": [],
+      "reason": "TC-47 pass (identical counts); TC-48 pass at 81 s after D-08 fallback; TC-49 pass (scratch schema, exit 1 then 0; dropped)"
+    }
+  ]
+}

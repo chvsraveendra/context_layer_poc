@@ -10,11 +10,15 @@ readme = "README.md"
 # Databricks Runtime 3.12 is the target; keep the local interpreter on the same minor version.
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "databricks-sdk==0.176.0",
     "openpyxl>=3.1,<4",
+    "truststore>=0.10.5",
 ]
 
 [project.scripts]
 context-layer-build = "context_layer.commercial.build:main"
+context-layer-deploy = "context_layer.commercial.deploy:main"
+context-layer-load = "context_layer.commercial.load:main"
 
 [dependency-groups]
 dev = [

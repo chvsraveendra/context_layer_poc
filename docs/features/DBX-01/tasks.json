@@ -4,57 +4,307 @@
   "generated_by": "arh-plan-implementation",
   "generated_at": "2026-12-14T13:00:00Z",
   "file_plan": {
-    "F-01": {"action": "create", "path": "src/context_layer/commercial/gold_types.py", "reason": "committed ordered {table: {column: type}} map per D-02 / ADR-0004"},
-    "F-02": {"action": "create", "path": "src/context_layer/commercial/deploy.py", "reason": "settings, table list, DDL, retry, Warehouse protocol, SDK adapter, main() per D-03..D-09"},
-    "F-03": {"action": "modify", "path": "pyproject.toml", "reason": "add pinned databricks-sdk dependency (ADR-0003) and context-layer-deploy script entry (registration site for F-02)"},
-    "F-04": {"action": "generate", "path": "uv.lock", "reason": "uv lock output after F-03; never hand-edited"},
-    "F-05": {"action": "create", "path": "tests/commercial/test_gold_types.py", "reason": "pins F-01 to build.project() over the workbook (TC-03, TC-04)"},
-    "F-06": {"action": "create", "path": "tests/commercial/test_gold_schema_contract.py", "reason": "pins F-01 to published docs/requirements/data.md#gold-delta-schema types (TC-11)"},
-    "F-07": {"action": "create", "path": "tests/commercial/test_deploy.py", "reason": "fake-Warehouse unit/integration tests (TC-01, 02, 05..10)"},
-    "F-08": {"action": "modify", "path": "docs/config/project-commands.yaml", "reason": "preflight: add import smoke for databricks.sdk (config drift C1)"},
-    "F-09": {"action": "modify", "path": "README.md", "reason": "deploy command, env vars/profile, flags, exit codes (docs T1/T3)"},
-    "F-10": {"action": "create", "path": "docs/features/DBX-01/MANUAL-TESTS.md", "reason": "records manual TC-12..TC-21 runs and measured cold-start time (C-4, D-04)"}
+    "F-01": {
+      "action": "create",
+      "path": "src/context_layer/commercial/gold_types.py",
+      "reason": "committed ordered {table: {column: type}} map per D-02 / ADR-0004"
+    },
+    "F-02": {
+      "action": "create",
+      "path": "src/context_layer/commercial/deploy.py",
+      "reason": "settings, table list, DDL, retry, Warehouse protocol, SDK adapter, main() per D-03..D-09"
+    },
+    "F-03": {
+      "action": "modify",
+      "path": "pyproject.toml",
+      "reason": "add pinned databricks-sdk dependency (ADR-0003) and context-layer-deploy script entry (registration site for F-02)"
+    },
+    "F-04": {
+      "action": "generate",
+      "path": "uv.lock",
+      "reason": "uv lock output after F-03; never hand-edited"
+    },
+    "F-05": {
+      "action": "create",
+      "path": "tests/commercial/test_gold_types.py",
+      "reason": "pins F-01 to build.project() over the workbook (TC-03, TC-04)"
+    },
+    "F-06": {
+      "action": "create",
+      "path": "tests/commercial/test_gold_schema_contract.py",
+      "reason": "pins F-01 to published docs/requirements/data.md#gold-delta-schema types (TC-11)"
+    },
+    "F-07": {
+      "action": "create",
+      "path": "tests/commercial/test_deploy.py",
+      "reason": "fake-Warehouse unit/integration tests (TC-01, 02, 05..10)"
+    },
+    "F-08": {
+      "action": "modify",
+      "path": "docs/config/project-commands.yaml",
+      "reason": "preflight: add import smoke for databricks.sdk (config drift C1)"
+    },
+    "F-09": {
+      "action": "modify",
+      "path": "README.md",
+      "reason": "deploy command, env vars/profile, flags, exit codes (docs T1/T3)"
+    },
+    "F-10": {
+      "action": "create",
+      "path": "docs/features/DBX-01/MANUAL-TESTS.md",
+      "reason": "records manual TC-12..TC-21 runs and measured cold-start time (C-4, D-04)"
+    }
   },
   "tasks": [
-    {"task_id": "T-01", "title": "Create initial baseline commit on a feature branch", "complexity": "S",
-     "predecessors": [], "files": [], "ac_refs": [], "risk_refs": ["R-07"],
-     "notes": "Research condition C-5; repo has zero commits. Excludes secrets/.env; human-approved commit. No file edits.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-02", "title": "Add pinned databricks-sdk dependency and context-layer-deploy script; regenerate uv.lock", "complexity": "S",
-     "predecessors": ["T-01"], "files": ["F-03", "F-04"], "ac_refs": [], "risk_refs": ["R-03"],
-     "notes": "Run uv add databricks-sdk, then pin == to resolved version (D-01, ADR-0003). Script: context-layer-deploy = context_layer.commercial.deploy:main. Lock regenerated with uv lock.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-03", "title": "Add gold_types.py map and test_gold_types.py pinning it to project()", "complexity": "M",
-     "predecessors": ["T-01"], "files": ["F-01", "F-05"], "ac_refs": ["DBX-01-AC-5"], "risk_refs": ["R-01", "R-02"],
-     "notes": "Map values copied from data.md types. Test runs project() over the workbook: fails on column/order divergence, unmapped column, or type inconsistent with observed values. Comment on map: pinned by test; regenerate when ontology columns change.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-04", "title": "Add contract test pinning gold_types to published gold-delta-schema", "complexity": "S",
-     "predecessors": ["T-03"], "files": ["F-06"], "ac_refs": [], "risk_refs": ["R-06"],
-     "notes": "data.md#gold-delta-schema is already filled with the full type map at plan time (C-2); this test keeps it in sync. DBX-02 planning gated on that text, already landed.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-05", "title": "deploy.py part 1: settings resolution, identifier validation, table list, DDL builder", "complexity": "M",
-     "predecessors": ["T-03"], "files": ["F-02", "F-07"], "ac_refs": ["DBX-01-AC-2", "DBX-01-AC-3", "DBX-01-AC-4", "DBX-01-AC-5", "DBX-01-AC-8"], "risk_refs": ["R-05"],
-     "notes": "D-03 flag>env>default, required profile/warehouse id with exit 1 before any call; D-08 identifier regex + backtick quoting; ontology.load() table list; DDL from gold_types, missing column = hard error. Module docstring. Tests TC-01, 02, 05, 06, 07.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-06", "title": "deploy.py part 2: Warehouse protocol, retry/backoff, ordering, logging, orchestration, main()", "complexity": "M",
-     "predecessors": ["T-05"], "files": ["F-02", "F-07"], "ac_refs": ["DBX-01-AC-1", "DBX-01-AC-7", "DBX-01-AC-9", "DBX-01-AC-10"], "risk_refs": ["R-04", "R-05"],
-     "notes": "D-04 ensure_running seam + startup exit 2; D-05 3 attempts, full-jitter backoff, injected sleep/rng, Transient vs Permanent; FR-5 catalog>schema>tables fail-stop; D-07 list_tables counts; log line per statement, profile name only; exit codes 0/1/2/3 (D-03). Tests TC-08, 09, 10 with fake Warehouse.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-07", "title": "deploy.py part 3: databricks-sdk Warehouse adapter (lazy import)", "complexity": "M",
-     "predecessors": ["T-06", "T-02"], "files": ["F-02", "F-07"], "ac_refs": ["DBX-01-AC-9"], "risk_refs": ["R-03", "R-04", "R-05"],
-     "notes": "D-06 submit wait_timeout=0s, poll ~1s, cancel at 60 s deadline -> TransientError; warehouses.get/start poll every 5 s; tables.list paginated; Config(profile=...) only, small retry_timeout_seconds; error mapping per D-05. Only import site of databricks.sdk. Adapter mapping tested against stub SDK objects.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-08", "title": "Add databricks.sdk import smoke to project-commands preflight", "complexity": "S",
-     "predecessors": ["T-02"], "files": ["F-08"], "ac_refs": [], "risk_refs": ["R-03"],
-     "notes": "Append: uv run python -c \"import databricks.sdk\"; also add uv run context-layer-deploy --help.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-09", "title": "docs(readme): document deploy command, env vars, flags, exit codes", "complexity": "S",
-     "predecessors": ["T-07"], "files": ["F-09"], "ac_refs": ["DBX-01-AC-2", "DBX-01-AC-8"], "risk_refs": ["R-05"],
-     "notes": "Cover DATABRICKS_CONFIG_PROFILE, CONTEXT_LAYER_WAREHOUSE_ID, CONTEXT_LAYER_CATALOG/SCHEMA, startup/statement timeout settings, exit codes 0-3, status table row, layout rows for deploy.py/gold_types.py.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null},
-    {"task_id": "T-10", "title": "Manual run against lifesciences: record cold start and TC-12..TC-21; set start-up timeout default", "complexity": "S",
-     "predecessors": ["T-07", "T-09"], "files": ["F-10"], "ac_refs": ["DBX-01-AC-1", "DBX-01-AC-6", "DBX-01-AC-7"], "risk_refs": ["R-04"],
-     "notes": "Human-run (billable warehouse). Record measured cold-start; append superseding DECISIONS.md entry setting default to ~3x measured and update the default in deploy.py if it differs from 300 s (C-4). Deferred-execution reason for TC-12..21: needs live warehouse.",
-     "status": "pending", "completed_at": null, "files_touched": [], "reason": null}
+    {
+      "task_id": "T-01",
+      "title": "Create initial baseline commit on a feature branch",
+      "complexity": "S",
+      "predecessors": [],
+      "files": [],
+      "ac_refs": [],
+      "risk_refs": [
+        "R-07"
+      ],
+      "notes": "Research condition C-5; repo has zero commits. Excludes secrets/.env; human-approved commit. No file edits.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:23:28Z",
+      "files_touched": [],
+      "reason": "baseline commit f377e87 on feature/DBX-01 (human-approved)"
+    },
+    {
+      "task_id": "T-02",
+      "title": "Add pinned databricks-sdk dependency and context-layer-deploy script; regenerate uv.lock",
+      "complexity": "S",
+      "predecessors": [
+        "T-01"
+      ],
+      "files": [
+        "F-03",
+        "F-04"
+      ],
+      "ac_refs": [],
+      "risk_refs": [
+        "R-03"
+      ],
+      "notes": "Run uv add databricks-sdk, then pin == to resolved version (D-01, ADR-0003). Script: context-layer-deploy = context_layer.commercial.deploy:main. Lock regenerated with uv lock.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:24:07Z",
+      "files_touched": [
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "reason": "databricks-sdk==0.176.0 + context-layer-deploy entry; uv.lock regenerated; uv sync ok"
+    },
+    {
+      "task_id": "T-03",
+      "title": "Add gold_types.py map and test_gold_types.py pinning it to project()",
+      "complexity": "M",
+      "predecessors": [
+        "T-01"
+      ],
+      "files": [
+        "F-01",
+        "F-05"
+      ],
+      "ac_refs": [
+        "DBX-01-AC-5"
+      ],
+      "risk_refs": [
+        "R-01",
+        "R-02"
+      ],
+      "notes": "Map values copied from data.md types. Test runs project() over the workbook: fails on column/order divergence, unmapped column, or type inconsistent with observed values. Comment on map: pinned by test; regenerate when ontology columns change.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:27:02Z",
+      "files_touched": [
+        "src/context_layer/commercial/gold_types.py",
+        "tests/commercial/test_gold_types.py"
+      ],
+      "reason": "gold_types map pinned to project() (3 tests pass; ruff/mypy clean)"
+    },
+    {
+      "task_id": "T-04",
+      "title": "Add contract test pinning gold_types to published gold-delta-schema",
+      "complexity": "S",
+      "predecessors": [
+        "T-03"
+      ],
+      "files": [
+        "F-06"
+      ],
+      "ac_refs": [],
+      "risk_refs": [
+        "R-06"
+      ],
+      "notes": "data.md#gold-delta-schema is already filled with the full type map at plan time (C-2); this test keeps it in sync. DBX-02 planning gated on that text, already landed.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:27:28Z",
+      "files_touched": [
+        "tests/commercial/test_gold_schema_contract.py"
+      ],
+      "reason": "contract test pins GOLD_TYPES to data.md gold-delta-schema (4 tests pass)"
+    },
+    {
+      "task_id": "T-05",
+      "title": "deploy.py part 1: settings resolution, identifier validation, table list, DDL builder",
+      "complexity": "M",
+      "predecessors": [
+        "T-03"
+      ],
+      "files": [
+        "F-02",
+        "F-07"
+      ],
+      "ac_refs": [
+        "DBX-01-AC-2",
+        "DBX-01-AC-3",
+        "DBX-01-AC-4",
+        "DBX-01-AC-5",
+        "DBX-01-AC-8"
+      ],
+      "risk_refs": [
+        "R-05"
+      ],
+      "notes": "D-03 flag>env>default, required profile/warehouse id with exit 1 before any call; D-08 identifier regex + backtick quoting; ontology.load() table list; DDL from gold_types, missing column = hard error. Module docstring. Tests TC-01, 02, 05, 06, 07.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:29:30Z",
+      "files_touched": [
+        "src/context_layer/commercial/deploy.py",
+        "tests/commercial/test_deploy.py"
+      ],
+      "reason": "deploy.py part 1 (settings, identifiers, table list, DDL); 17 tests; 41 pass in tests/commercial"
+    },
+    {
+      "task_id": "T-06",
+      "title": "deploy.py part 2: Warehouse protocol, retry/backoff, ordering, logging, orchestration, main()",
+      "complexity": "M",
+      "predecessors": [
+        "T-05"
+      ],
+      "files": [
+        "F-02",
+        "F-07"
+      ],
+      "ac_refs": [
+        "DBX-01-AC-1",
+        "DBX-01-AC-7",
+        "DBX-01-AC-9",
+        "DBX-01-AC-10"
+      ],
+      "risk_refs": [
+        "R-04",
+        "R-05"
+      ],
+      "notes": "D-04 ensure_running seam + startup exit 2; D-05 3 attempts, full-jitter backoff, injected sleep/rng, Transient vs Permanent; FR-5 catalog>schema>tables fail-stop; D-07 list_tables counts; log line per statement, profile name only; exit codes 0/1/2/3 (D-03). Tests TC-08, 09, 10 with fake Warehouse.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:31:20Z",
+      "files_touched": [
+        "src/context_layer/commercial/deploy.py",
+        "tests/commercial/test_deploy.py"
+      ],
+      "reason": "retry, orchestration, main() exit codes; 32 tests pass in test_deploy.py"
+    },
+    {
+      "task_id": "T-07",
+      "title": "deploy.py part 3: databricks-sdk Warehouse adapter (lazy import)",
+      "complexity": "M",
+      "predecessors": [
+        "T-06",
+        "T-02"
+      ],
+      "files": [
+        "F-02",
+        "F-07"
+      ],
+      "ac_refs": [
+        "DBX-01-AC-9"
+      ],
+      "risk_refs": [
+        "R-03",
+        "R-04",
+        "R-05"
+      ],
+      "notes": "D-06 submit wait_timeout=0s, poll ~1s, cancel at 60 s deadline -> TransientError; warehouses.get/start poll every 5 s; tables.list paginated; Config(profile=...) only, small retry_timeout_seconds; error mapping per D-05. Only import site of databricks.sdk. Adapter mapping tested against stub SDK objects.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:34:47Z",
+      "files_touched": [
+        "src/context_layer/commercial/deploy.py",
+        "tests/commercial/test_deploy.py"
+      ],
+      "reason": "databricks-sdk adapter (lazy import); error mapping per AF-10; 70 tests pass; ruff/mypy clean"
+    },
+    {
+      "task_id": "T-08",
+      "title": "Add databricks.sdk import smoke to project-commands preflight",
+      "complexity": "S",
+      "predecessors": [
+        "T-02"
+      ],
+      "files": [
+        "F-08"
+      ],
+      "ac_refs": [],
+      "risk_refs": [
+        "R-03"
+      ],
+      "notes": "Append: uv run python -c \"import databricks.sdk\"; also add uv run context-layer-deploy --help.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:26:29Z",
+      "files_touched": [
+        "docs/config/project-commands.yaml"
+      ],
+      "reason": "databricks.sdk import smoke added to preflight; passes locally"
+    },
+    {
+      "task_id": "T-09",
+      "title": "docs(readme): document deploy command, env vars, flags, exit codes",
+      "complexity": "S",
+      "predecessors": [
+        "T-07"
+      ],
+      "files": [
+        "F-09"
+      ],
+      "ac_refs": [
+        "DBX-01-AC-2",
+        "DBX-01-AC-8"
+      ],
+      "risk_refs": [
+        "R-05"
+      ],
+      "notes": "Cover DATABRICKS_CONFIG_PROFILE, CONTEXT_LAYER_WAREHOUSE_ID, CONTEXT_LAYER_CATALOG/SCHEMA, startup/statement timeout settings, exit codes 0-3, status table row, layout rows for deploy.py/gold_types.py.",
+      "status": "done",
+      "completed_at": "2026-12-14T11:35:09Z",
+      "files_touched": [
+        "README.md"
+      ],
+      "reason": "deploy section added; values taken from deploy.py"
+    },
+    {
+      "task_id": "T-10",
+      "title": "Manual run against lifesciences: record cold start and TC-12..TC-21; set start-up timeout default",
+      "complexity": "S",
+      "predecessors": [
+        "T-07",
+        "T-09"
+      ],
+      "files": [
+        "F-10"
+      ],
+      "ac_refs": [
+        "DBX-01-AC-1",
+        "DBX-01-AC-6",
+        "DBX-01-AC-7"
+      ],
+      "risk_refs": [
+        "R-04"
+      ],
+      "notes": "Human-run (billable warehouse). Record measured cold-start; append superseding DECISIONS.md entry setting default to ~3x measured and update the default in deploy.py if it differs from 300 s (C-4). Deferred-execution reason for TC-12..21: needs live warehouse.",
+      "status": "pending",
+      "completed_at": null,
+      "files_touched": [],
+      "reason": null
+    }
   ]
 }

@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Projects\context_layer_poc
+configfile: pyproject.toml
+collected 174 items
+
+tests\commercial\test_build.py ...                                       [  1%]
+tests\commercial\test_deploy.py ........................................ [ 24%]
+...........                                                              [ 31%]
+tests\commercial\test_gold_schema_contract.py ....                       [ 33%]
+tests\commercial\test_gold_types.py ...                                  [ 35%]
+tests\commercial\test_load.py .......................................... [ 59%]
+..........                                                               [ 64%]
+tests\commercial\test_load_contract.py ....................              [ 76%]
+tests\commercial\test_load_offline.py .................                  [ 86%]
+tests\commercial\test_load_security.py ..........                        [ 91%]
+tests\commercial\test_ontology.py .....                                  [ 94%]
+tests\commercial\test_qa.py .........                                    [100%]
+
+============================= 174 passed in 9.18s =============================

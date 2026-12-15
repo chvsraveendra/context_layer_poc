@@ -15,3 +15,5 @@ format_for_py:       uv run ruff format
 preflight:
   - uv run python -c "import openpyxl, context_layer"
   - uv run python scripts/seed_commercial_ontology.py --help
+  - uv run python -c "import databricks.sdk"
+  - uv run python -c "import context_layer.commercial.load"

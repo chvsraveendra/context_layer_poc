@@ -18,7 +18,7 @@ Decision log for DBX-01 (deploy UC catalog, schema and Delta tables). PLAN.md §
 
 **Context**: Story fixed only catalog/schema names; warehouse id and timeout names were open (TC-07, TC-19).
 
-**Decision**: flag > env > default for all. `--catalog`/`CONTEXT_LAYER_CATALOG` (default `pharma`); `--schema`/`CONTEXT_LAYER_SCHEMA` (`commercial`); `--profile`/`DATABRICKS_CONFIG_PROFILE` (no default, required); `--warehouse-id`/`CONTEXT_LAYER_WAREHOUSE_ID` (no default, required, never hardcoded); `--startup-timeout`/`CONTEXT_LAYER_STARTUP_TIMEOUT_S` (default 300); `--statement-timeout`/`CONTEXT_LAYER_STATEMENT_TIMEOUT_S` (default 60); `--config` ontology dir (default `ontology/commercial`, as build.py). Exit codes: 0 ok, 1 config/settings, 2 warehouse start-up failure or timeout, 3 statement failure.
+**Decision**: flag > env > default for all. `--catalog`/`CONTEXT_LAYER_CATALOG` (default `pharma`); `--schema`/`CONTEXT_LAYER_SCHEMA` (`commercial`); `--profile`/`DATABRICKS_CONFIG_PROFILE` (no default, required); `--warehouse-id`/`CONTEXT_LAYER_WAREHOUSE_ID` (no default, required, never hardcoded); `--startup-timeout`/`CONTEXT_LAYER_STARTUP_TIMEOUT_S` (default 300); `--statement-timeout`/`CONTEXT_LAYER_STATEMENT_TIMEOUT_S` (default 60); `--config` ontology dir (default `ontology/commercial`, as build.py). Exit codes: 0 ok, 1 config/settings, 4 warehouse start-up failure or timeout, 3 statement failure. (Superseded 2 → 4: exit 2 is build's `EXIT_QA`, required by DBX-02 AC 2.)
 
 ### D-04: Start-up phase is separate; provisional 300 s timeout · blast:feature · rev:mechanical · adr:—
 

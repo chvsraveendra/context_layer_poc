@@ -19,5 +19,9 @@ dist/
 # Generated build output
 out/
 
+# Claude Code: per-developer settings and runtime session snapshots (precompact hook)
+.claude/settings.local.json
+docs/sessions/
+
 # Jupyter
 .ipynb_checkpoints/
