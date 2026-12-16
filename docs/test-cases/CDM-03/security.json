@@ -1,0 +1,129 @@
+{
+  "story_id": "CDM-03",
+  "layer": "security",
+  "test_cases": [
+    {
+      "id": "CDM-03-TC-29",
+      "title": "Path-traversal page_id values are rejected before any path is built",
+      "type": "security",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-NFR-security",
+      "given": "a Rule ID cell containing a traversal string",
+      "when": "generation runs",
+      "then": "exit 1 and no file is created inside or outside the pages directory",
+      "objective": "Verify 0 path-traversal values accepted.",
+      "preconditions": [
+        "Workbook R01-R12 plus one extra row per case",
+        "Empty temp pages directory with a sibling temp directory to detect escapes"
+      ],
+      "test_data": {
+        "ids": [
+          "../R01",
+          "R01/../../x",
+          "..\\R02",
+          "R01.json",
+          "R0\u0000",
+          "C:\\temp\\R03",
+          "R13/../R01"
+        ]
+      },
+      "steps": [
+        "For each id, build the workbook and run the generator",
+        "Snapshot the pages directory and its parent tree"
+      ],
+      "expected_results": [
+        "Exit code is 1 for every value",
+        "No file created in pages directory, its parent or sibling"
+      ],
+      "tags": [
+        "path-traversal",
+        "security"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_security.py"
+    },
+    {
+      "id": "CDM-03-TC-30",
+      "title": "No credential literals, no patient columns, no cell values in logs",
+      "type": "security",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-NFR-security",
+      "given": "the module source, fixtures and run logs",
+      "when": "they are scanned",
+      "then": "no credential literal, no patient-identifier column names, no added page fields, no cell text in logs",
+      "objective": "Verify the security NFR sub-rules.",
+      "preconditions": [
+        "src/context_layer/commercial/pages.py and tests/commercial/test_pages*.py present",
+        "Run logs from success and failure fixtures captured"
+      ],
+      "test_data": {
+        "credential_patterns": [
+          "password=",
+          "token=",
+          "AKIA",
+          "BEGIN PRIVATE KEY"
+        ],
+        "guard": "qa.PATIENT_COLUMNS"
+      },
+      "steps": [
+        "Grep source and tests for credential patterns",
+        "Assert no PATIENT_COLUMNS name appears in pages.py or in any page key",
+        "Assert page key set equals the 10 FR-2 keys",
+        "Assert sentinel cell text is absent from captured logs"
+      ],
+      "expected_results": [
+        "Zero credential matches",
+        "Zero patient-identifier column names in pages.py or page keys",
+        "No extra page fields",
+        "Logs contain no cell values"
+      ],
+      "tags": [
+        "secrets",
+        "patient-guard",
+        "logging"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_security.py"
+    }
+  ]
+}

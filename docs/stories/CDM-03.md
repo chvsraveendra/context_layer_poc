@@ -22,6 +22,13 @@ As a Data engineer, I want one draft business page generated per Integration Rul
 8. Given the workbook path is not supplied, when generation runs, then it reads the default workbook path under `data/`; given a CLI flag, then the flag path is used.
 9. Given a page's `applies_to` field, when it is read, then it is an empty list, because the workbook gives no table/column mapping per rule.
 10. Given generation completes, when it finishes, then it prints a report listing pages written, pages skipped (AC 6) and the total count.
+11. Given the Databricks profile `lifesciences`, when publishing runs, then a governed tag policy with tag key `Commercial` exists in Unity Catalog, and a rerun creates no duplicate.
+12. Given tag `Commercial`, when publishing runs, then a Discover domain `Commercial` is bound to that tag key with subtitle `Commercial Analytics`, and a sub-domain `Commercial Analytics` exists under it.
+13. Given the 12 local page files, when publishing runs, then each page is created through the Knowledge Pages API (`/api/2.0/knowledge/pages`) with its page content, and a rerun creates no duplicates.
+14. Given published pages, when read back, then all 12 are associated to sub-domain `Commercial Analytics`.
+15. Given each published page, when read back, then it has `## Definition`, `## Business rules` and `## Authoritative source` sections, the rules are checked against `pharma.commercial` Delta tables, and the authoritative source names the tables and columns that hold the rule's data.
+
+Publishing status (2026-12-16): domains via `databricks domains`; Knowledge Pages via `databricks api post /api/2.0/knowledge/pages` (run with `MSYS_NO_PATHCONV=1` on Git Bash). 12 pages created in sub-domain `Commercial Analytics`, state DRAFT. AC 13 and 14 met.
 
 ## Non-functional requirements
 
@@ -55,3 +62,4 @@ As a Data engineer, I want one draft business page generated per Integration Rul
 - 2026-12-15 Row-count/schema failure: fail closed, write nothing, non-zero exit — assumption, source says 12 rules but gives no failure behaviour
 - 2026-12-15 Default workbook path: `data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx` with CLI override — assumption, the source file is named in the RTM but the override is not
 - 2026-12-15 Generation time budget: 10 s — assumption, 12 small files; no source budget
+- 2026-12-16 Databricks publish added (AC 11-14): governed tag `Commercial`, Discover domain `Commercial` with subtitle `Commercial Analytics`, sub-domain `Commercial Analytics`, pages via Knowledge Pages API — per requester; structure chosen: sub-domain under `Commercial` (requester answer)

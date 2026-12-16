@@ -1,0 +1,16 @@
+{
+  "story_id": "CDM-03",
+  "layer": "manual",
+  "test_cases": [
+    {
+      "id": "CDM-03-TC-32", "title": "Eyeball one generated page against the real sheet row", "type": "integration", "category": "positive", "automatable": false, "priority": "Should", "requirement_id": "CDM-03-AC-2",
+      "given": "pages generated from the real workbook", "when": "a steward opens one page beside the Integration Rules sheet", "then": "the page text reads as the same rule as the sheet row",
+      "objective": "Human spot-check that the real workbook's text (formatting, special characters) arrives intact; automation compares cell strings but not what a steward sees.",
+      "preconditions": ["Generator run against the real workbook", "Workbook open in Excel"],
+      "test_data": {"sample_page": "R07"},
+      "steps": ["Open the generated R07 page file", "Open the Integration Rules sheet at the R07 row", "Compare Area, Business / technical rule and Rationale visually"],
+      "expected_results": ["Text matches the sheet with no truncation, mojibake or reflow", "domain is Commercial and status is draft"],
+      "tags": ["manual", "spot-check"]
+    }
+  ]
+}

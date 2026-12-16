@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "story_id": "CDM-03",
+  "generated_by": "arh-plan-implementation",
+  "generated_at": "2026-12-16T16:00:00Z",
+  "file_plan": {
+    "F-01": {
+      "action": "create",
+      "path": "src/context_layer/commercial/pages.py",
+      "reason": "generator: plan step (select, build, render, decide) + I/O step + main; D-01, D-03"
+    },
+    "F-02": {
+      "action": "modify",
+      "path": "pyproject.toml",
+      "reason": "add [project.scripts] context-layer-pages = context_layer.commercial.pages:main (registration site for F-01)"
+    },
+    "F-03": {
+      "action": "create",
+      "path": "tests/commercial/pages_fakes.py",
+      "reason": "in-memory sheets, fake definition, tmp page-dir helpers (pattern: domain_fakes.py)"
+    },
+    "F-04": {
+      "action": "create",
+      "path": "tests/commercial/test_pages.py",
+      "reason": "plan/validation/render/skip-rule tests; TC-01..09, 12, 14..21"
+    },
+    "F-05": {
+      "action": "create",
+      "path": "tests/commercial/test_pages_cli.py",
+      "reason": "main(): I/O, exit codes, report, logs; TC-10, 11, 13, 22..26"
+    },
+    "F-06": {
+      "action": "create",
+      "path": "tests/commercial/test_pages_security.py",
+      "reason": "path-traversal ids, credential/patient/cell-value log scan; TC-29, 30"
+    },
+    "F-07": {
+      "action": "create",
+      "path": "tests/commercial/test_pages_perf.py",
+      "reason": "real-workbook run under 10 s; TC-31"
+    },
+    "F-08": {
+      "action": "create",
+      "path": "tests/commercial/test_pages_contract.py",
+      "reason": "10-key set/types, data.md#business-page content; TC-27, 28"
+    },
+    "F-09": {
+      "action": "modify",
+      "path": "docs/requirements/data.md",
+      "reason": "business-page shape filled at plan time (FR-8); task verifies it matches shipped pages.py"
+    },
+    "F-10": {
+      "action": "modify",
+      "path": "README.md",
+      "reason": "document context-layer-pages, --workbook, exit codes 0/1/3, skip rules; add Layout row"
+    },
+    "F-11": {
+      "action": "modify",
+      "path": "docs/config/project-commands.yaml",
+      "reason": "preflight: add import of context_layer.commercial.pages (same pattern as domain/comments)"
+    },
+    "F-12": {
+      "action": "generate",
+      "path": "business-pages/commercial/R01.json .. R12.json",
+      "reason": "output of context-layer-pages on the real workbook; committed, never hand-edited"
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "T-01",
+      "title": "pages.py part 1: constants, header and ID validation, row selection, page build, render",
+      "complexity": "M",
+      "predecessors": [],
+      "files": [
+        "F-01"
+      ],
+      "ac_refs": [
+        "CDM-03-FR-1",
+        "CDM-03-FR-2",
+        "CDM-03-AC-1",
+        "CDM-03-AC-2",
+        "CDM-03-AC-7"
+      ],
+      "risk_refs": [
+        "R-02",
+        "R-04",
+        "R-05",
+        "R-06",
+        "R-07",
+        "R-11"
+      ],
+      "notes": "R(0[1-9]|1[0-2]) pattern with comment naming R13-R40 out of scope; no strip; sort_keys/indent 2/ensure_ascii False/LF; ConfigError from deploy; module docstring states plan/I-O split, exit codes, scope",
+      "status": "done",
+      "completed_at": "2026-12-16T16:30:00Z",
+      "files_touched": [
+        "src/context_layer/commercial/pages.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-02",
+      "title": "pages.py part 2: domain read via read_definition and per-page decide (write/unchanged/skip/fail)",
+      "complexity": "M",
+      "predecessors": [
+        "T-01"
+      ],
+      "files": [
+        "F-01"
+      ],
+      "ac_refs": [
+        "CDM-03-FR-3",
+        "CDM-03-FR-4",
+        "CDM-03-AC-3",
+        "CDM-03-AC-6"
+      ],
+      "risk_refs": [
+        "R-03",
+        "R-12"
+      ],
+      "notes": "ontology.load(config_dir) then read_definition (D-01); no literal domain name; skip reasons certification-present and status:<value>; malformed existing page raises ConfigError",
+      "status": "done",
+      "completed_at": "2026-12-16T16:45:00Z",
+      "files_touched": [
+        "src/context_layer/commercial/pages.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-03",
+      "title": "pages.py part 3: atomic write, run report, main and exit codes; register script",
+      "complexity": "M",
+      "predecessors": [
+        "T-02"
+      ],
+      "files": [
+        "F-01",
+        "F-02"
+      ],
+      "ac_refs": [
+        "CDM-03-FR-5",
+        "CDM-03-FR-6",
+        "CDM-03-FR-7",
+        "CDM-03-AC-8",
+        "CDM-03-AC-10"
+      ],
+      "risk_refs": [
+        "R-08",
+        "R-09"
+      ],
+      "notes": "temp file + os.replace per page (D-03); exit 0/1/3; sha256 prefix 12 hex; written+unchanged+skipped=12; log one reason line, never cell values; logging via logging.getLogger, report via print as in domain.py",
+      "status": "done",
+      "completed_at": "2026-12-16T17:05:00Z",
+      "files_touched": [
+        "src/context_layer/commercial/pages.py",
+        "pyproject.toml"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-04",
+      "title": "Test fakes and plan-level tests (selection, validation, schema, serialization, domain, skip rules)",
+      "complexity": "M",
+      "predecessors": [
+        "T-02"
+      ],
+      "files": [
+        "F-03",
+        "F-04"
+      ],
+      "ac_refs": [
+        "CDM-03-AC-1",
+        "CDM-03-AC-2",
+        "CDM-03-AC-3",
+        "CDM-03-AC-4",
+        "CDM-03-AC-5",
+        "CDM-03-AC-6",
+        "CDM-03-AC-7",
+        "CDM-03-AC-9"
+      ],
+      "risk_refs": [
+        "R-02",
+        "R-03",
+        "R-05",
+        "R-06",
+        "R-07",
+        "R-11"
+      ],
+      "notes": "stdlib unittest; TC-01..09, 12, 14..21; 40-row, 11-row, duplicate, padded fixtures; byte-compare of two runs",
+      "status": "done",
+      "completed_at": "2026-12-16T17:20:00Z",
+      "files_touched": [
+        "tests/commercial/pages_fakes.py",
+        "tests/commercial/test_pages.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-05",
+      "title": "CLI and I/O tests (flag, default path, report, write failure, no-write-on-failure, log hygiene)",
+      "complexity": "M",
+      "predecessors": [
+        "T-03",
+        "T-04"
+      ],
+      "files": [
+        "F-05"
+      ],
+      "ac_refs": [
+        "CDM-03-AC-8",
+        "CDM-03-AC-10",
+        "CDM-03-FR-5",
+        "CDM-03-FR-6",
+        "CDM-03-FR-7"
+      ],
+      "risk_refs": [
+        "R-08"
+      ],
+      "notes": "TC-10, 11, 13, 22..26; injected OSError on os.replace; directory byte-identical after each exit-1 fixture",
+      "status": "done",
+      "completed_at": "2026-12-16T18:00:00Z",
+      "files_touched": [
+        "tests/commercial/test_pages_cli.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-06",
+      "title": "Security and performance tests",
+      "complexity": "M",
+      "predecessors": [
+        "T-03",
+        "T-04"
+      ],
+      "files": [
+        "F-06",
+        "F-07"
+      ],
+      "ac_refs": [
+        "CDM-03-NFR-security",
+        "CDM-03-NFR-performance"
+      ],
+      "risk_refs": [
+        "R-04",
+        "R-10",
+        "R-13"
+      ],
+      "notes": "TC-29, 30, 31; perf test runs the real workbook into a tmp dir, skips with reason when absent; no new runner",
+      "status": "done",
+      "completed_at": "2026-12-16T18:00:00Z",
+      "files_touched": [
+        "tests/commercial/test_pages_security.py",
+        "tests/commercial/test_pages_perf.py"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-07",
+      "title": "Verify business-page contract in data.md matches shipped schema; contract tests",
+      "complexity": "S",
+      "predecessors": [
+        "T-02",
+        "T-04"
+      ],
+      "files": [
+        "F-08",
+        "F-09"
+      ],
+      "ac_refs": [
+        "CDM-03-FR-2",
+        "CDM-03-FR-8"
+      ],
+      "risk_refs": [
+        "R-02"
+      ],
+      "notes": "TC-27, 28; data.md section was filled at plan time and ADR-0007 cites it; edit data.md only if implementation drifted",
+      "status": "done",
+      "completed_at": "2026-12-16T17:45:00Z",
+      "files_touched": [
+        "tests/commercial/test_pages_contract.py",
+        "docs/requirements/data.md"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-08",
+      "title": "docs(readme): context-layer-pages section and Layout row",
+      "complexity": "S",
+      "predecessors": [
+        "T-03"
+      ],
+      "files": [
+        "F-10"
+      ],
+      "ac_refs": [
+        "CDM-03-AC-8"
+      ],
+      "risk_refs": [],
+      "notes": "command, --workbook default, exit codes 0/1/3, skip rules, output directory; root README.md",
+      "status": "done",
+      "completed_at": "2026-12-16T17:30:00Z",
+      "files_touched": [
+        "README.md"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-09",
+      "title": "Add pages import to project-commands.yaml preflight",
+      "complexity": "S",
+      "predecessors": [
+        "T-03"
+      ],
+      "files": [
+        "F-11"
+      ],
+      "ac_refs": [],
+      "risk_refs": [],
+      "notes": "uv run python -c \"import context_layer.commercial.pages\"",
+      "status": "done",
+      "completed_at": "2026-12-16T17:25:00Z",
+      "files_touched": [
+        "docs/config/project-commands.yaml"
+      ],
+      "reason": null
+    },
+    {
+      "task_id": "T-10",
+      "title": "Generate the 12 pages on the real workbook; run live checks",
+      "complexity": "S",
+      "predecessors": [
+        "T-03",
+        "T-06"
+      ],
+      "files": [
+        "F-12"
+      ],
+      "ac_refs": [
+        "CDM-03-AC-1",
+        "CDM-03-AC-5",
+        "CDM-03-AC-2"
+      ],
+      "risk_refs": [
+        "R-09",
+        "R-13"
+      ],
+      "notes": "run uv run context-layer-pages; rerun = 0 diffs; record wall time (C-6), workbook sha256 and domains/commercial.json sha256 in PR body (C-5, D-04); eyeball one page against its sheet row (TC-32)",
+      "status": "done",
+      "completed_at": "2026-12-16T18:20:00Z",
+      "files_touched": [
+        "business-pages/commercial/R01.json",
+        "business-pages/commercial/R02.json",
+        "business-pages/commercial/R03.json",
+        "business-pages/commercial/R04.json",
+        "business-pages/commercial/R05.json",
+        "business-pages/commercial/R06.json",
+        "business-pages/commercial/R07.json",
+        "business-pages/commercial/R08.json",
+        "business-pages/commercial/R09.json",
+        "business-pages/commercial/R10.json",
+        "business-pages/commercial/R11.json",
+        "business-pages/commercial/R12.json"
+      ],
+      "reason": null
+    }
+  ]
+}

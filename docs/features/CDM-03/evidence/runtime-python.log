@@ -1,0 +1,30 @@
+$ python -c 'import openpyxl, context_layer'
+exit 0
+$ python -c 'import databricks.sdk'
+exit 0
+$ python -c 'import context_layer.commercial.load'
+exit 0
+$ python -c 'import context_layer.commercial.comments'
+exit 0
+$ python -c 'import context_layer.commercial.domain'
+exit 0
+$ python -c 'import context_layer.commercial.pages'
+exit 0
+$ seed --help
+exit 0
+$ context-layer-pages --help
+usage: context-layer-pages [-h] [--workbook WORKBOOK]
+
+options:
+  -h, --help           show this help message and exit
+  --workbook WORKBOOK
+exit 0
+$ main(argv=[], out_dir=/tmp/tmp.AbrKWNdKfI)
+workbook: data\Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx
+workbook sha256: d3cdc4426a58
+written: 12 R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R12
+unchanged: 0
+skipped: 0
+total: 12
+exit 0
+12

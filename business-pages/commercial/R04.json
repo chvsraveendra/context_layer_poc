@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Claims",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R04",
+  "rationale": "Real feeds may include reversed/pending claims",
+  "rule": "Paid_Claims + Rejected_Claims = Submitted_Claims in this simplified sample",
+  "rule_id": "R04",
+  "schema_version": 1,
+  "status": "draft"
+}

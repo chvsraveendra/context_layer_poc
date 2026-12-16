@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Product",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R11",
+  "rationale": "Use licensed reference data for production",
+  "rule": "NDC-like identifiers in sample are fictional and not valid real product crosswalks",
+  "rule_id": "R11",
+  "schema_version": 1,
+  "status": "draft"
+}

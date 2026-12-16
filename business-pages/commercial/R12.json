@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Access",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R12",
+  "rationale": "Contract and ownership structures vary",
+  "rule": "PBM, payer, plan and formulary are separate entities",
+  "rule_id": "R12",
+  "schema_version": 1,
+  "status": "draft"
+}

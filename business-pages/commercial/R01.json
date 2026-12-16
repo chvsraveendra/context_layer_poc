@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Cross-source",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R01",
+  "rationale": "Different measurement units and coverage populations",
+  "rule": "Do not sum NRx/TRx, paid claims, utilization units and eligible rebate units as though they were equivalent",
+  "rule_id": "R01",
+  "schema_version": 1,
+  "status": "draft"
+}

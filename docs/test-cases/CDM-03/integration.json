@@ -1,0 +1,1385 @@
+{
+  "story_id": "CDM-03",
+  "layer": "integration",
+  "test_cases": [
+    {
+      "id": "CDM-03-TC-01",
+      "title": "40-row sheet yields exactly 12 pages R01-R12, none for R13-R40",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-1",
+      "given": "an Integration Rules sheet with rows R01-R40",
+      "when": "generation runs",
+      "then": "exactly 12 page files exist named for R01-R12 and no page exists for R13-R40",
+      "objective": "Verify scope is selected explicitly as R01-R12 and R13-R40 rows never produce a page.",
+      "preconditions": [
+        "Temp workbook built with openpyxl: sheet Integration Rules, 4 required headers, rows R01-R40 with synthetic text",
+        "Empty temp pages output directory"
+      ],
+      "test_data": {
+        "rule_ids": "R01..R40",
+        "expected_page_ids": "R01..R12"
+      },
+      "steps": [
+        "Run the generator CLI against the temp workbook",
+        "List files in the pages directory",
+        "Read each page and collect page_id"
+      ],
+      "expected_results": [
+        "Exit code is 0",
+        "Exactly 12 files exist",
+        "page_id of each equals its rule id and the set is R01..R12",
+        "No file or page_id for R13-R40 exists"
+      ],
+      "tags": [
+        "happy-path",
+        "scope",
+        "r13-r40-excluded"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-02",
+      "title": "Page fields equal sheet cells verbatim",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-2",
+      "given": "a fixture sheet with distinct text per row",
+      "when": "pages are generated and read",
+      "then": "rule_id, area, rule, rationale equal the Rule ID, Area, Business / technical rule, Rationale cells",
+      "objective": "Verify field mapping is read from the sheet, not hardcoded, by changing fixture text and observing the change in output.",
+      "preconditions": [
+        "Temp workbook with 12 in-scope rows whose Area/rule/Rationale text is unique per row (e.g. 'Area-R03 synthetic')",
+        "Empty pages directory"
+      ],
+      "test_data": {
+        "R03.Area": "Area-R03 synthetic",
+        "R03.rule": "Rule text R03 synthetic",
+        "R03.rationale": "Rationale R03 synthetic"
+      },
+      "steps": [
+        "Run the generator",
+        "Load each page JSON",
+        "Compare each page's four fields to the sheet row with the same Rule ID",
+        "Alter one cell in the workbook, rerun into a fresh directory, reload that page"
+      ],
+      "expected_results": [
+        "All 12 pages match their rows cell for cell",
+        "The altered cell's new text appears in the regenerated page"
+      ],
+      "tags": [
+        "happy-path",
+        "field-mapping"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-03",
+      "title": "Pages carry domain from definition file and status draft",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-3",
+      "given": "domains/commercial.json defines name Commercial",
+      "when": "pages are generated",
+      "then": "each page has domain Commercial and status draft",
+      "objective": "Verify domain and status values on every page.",
+      "preconditions": [
+        "Fixture workbook with 12 in-scope rows",
+        "Real domains/commercial.json present"
+      ],
+      "test_data": {
+        "expected_domain": "Commercial",
+        "expected_status": "draft"
+      },
+      "steps": [
+        "Run the generator",
+        "Load every page"
+      ],
+      "expected_results": [
+        "Every page domain equals the name field of domains/commercial.json",
+        "Every page status is 'draft'"
+      ],
+      "tags": [
+        "happy-path"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-04",
+      "title": "Generated certification block is all null",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-4",
+      "given": "a fresh generation",
+      "when": "pages are read",
+      "then": "certification has reviewer, date, decision, reason all null and no page is certified",
+      "objective": "Verify generation never writes certification values or a certified status.",
+      "preconditions": [
+        "Fixture workbook with 12 in-scope rows",
+        "Empty pages directory"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run the generator",
+        "Load every page and inspect certification and status"
+      ],
+      "expected_results": [
+        "certification keys are exactly reviewer, date, decision, reason",
+        "All four values are null on all 12 pages",
+        "No page has status 'certified'"
+      ],
+      "tags": [
+        "happy-path",
+        "certification"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-05",
+      "title": "Rerun on unchanged workbook is byte-identical with 12 pages",
+      "type": "integration",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-5",
+      "given": "generation has already run",
+      "when": "it reruns with the unchanged workbook",
+      "then": "all 12 files are byte-identical and no duplicates exist",
+      "objective": "Verify idempotency (0 differing bytes across 12 files).",
+      "preconditions": [
+        "Fixture workbook, 12 in-scope rows",
+        "First run completed into temp pages directory"
+      ],
+      "test_data": {},
+      "steps": [
+        "Snapshot bytes of every page file",
+        "Rerun the generator with the same workbook",
+        "Compare bytes and file listing"
+      ],
+      "expected_results": [
+        "Exit code 0",
+        "Listing still contains exactly 12 files",
+        "Each file's bytes equal the snapshot",
+        "Report counts the 12 pages as unchanged"
+      ],
+      "tags": [
+        "idempotent",
+        "reliability"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-06",
+      "title": "Page with status != draft is left unmodified and reported skipped",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-6",
+      "given": "an existing page R05 with status certified",
+      "when": "generation reruns",
+      "then": "R05 bytes and mtime are unchanged and the report lists R05 as skipped",
+      "objective": "Verify certified pages are never overwritten even when the workbook text differs.",
+      "preconditions": [
+        "First run completed",
+        "R05.json edited to status 'certified' with reviewer set (synthetic name)",
+        "Workbook R05 rationale changed after first run"
+      ],
+      "test_data": {
+        "page": "R05",
+        "status": "certified",
+        "reviewer": "reviewer-synthetic"
+      },
+      "steps": [
+        "Record bytes and mtime of R05.json",
+        "Rerun the generator",
+        "Compare bytes and mtime; capture report"
+      ],
+      "expected_results": [
+        "R05.json bytes and mtime equal the record",
+        "Report lists R05 skipped with reason 'status:certified'",
+        "Other 11 pages are processed normally"
+      ],
+      "tags": [
+        "skip",
+        "protect-certified"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-07",
+      "title": "Only 11 in-scope rows fails closed with no pages written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-7",
+      "given": "a sheet missing R12 (rows R01-R11 and R13-R40)",
+      "when": "generation runs",
+      "then": "exit code is 1, no page is written, and the log gives the reason",
+      "objective": "Verify the exactly-12-in-scope-rows check counts R01-R12 rows, not the sheet total.",
+      "preconditions": [
+        "Temp workbook with R01-R11 and R13-R40 (39 rows)",
+        "Empty pages directory"
+      ],
+      "test_data": {
+        "missing_rule": "R12"
+      },
+      "steps": [
+        "Run the generator",
+        "Capture exit code and stderr/log",
+        "List pages directory"
+      ],
+      "expected_results": [
+        "Exit code is 1",
+        "Pages directory is empty",
+        "Log has one reason line naming the in-scope count mismatch"
+      ],
+      "tags": [
+        "negative",
+        "fail-closed"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-08",
+      "title": "Missing required column fails closed and lists missing names",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-7",
+      "given": "a sheet lacking the Rationale header",
+      "when": "generation runs",
+      "then": "exit 1, no page written, log names Rationale",
+      "objective": "Verify the required-header check.",
+      "preconditions": [
+        "Temp workbook with headers Rule ID, Area, Business / technical rule only",
+        "Empty pages directory"
+      ],
+      "test_data": {
+        "missing_header": "Rationale"
+      },
+      "steps": [
+        "Run the generator",
+        "Capture exit code and log",
+        "List pages directory"
+      ],
+      "expected_results": [
+        "Exit code is 1",
+        "Log contains the missing header name 'Rationale'",
+        "No page files exist"
+      ],
+      "tags": [
+        "negative",
+        "fail-closed",
+        "header-check"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-09",
+      "title": "Blank Rule ID row fails closed naming row number only",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-7",
+      "given": "a sheet where one row has a blank Rule ID",
+      "when": "generation runs",
+      "then": "exit 1, no page written, log names the row number",
+      "objective": "Verify blank ID detection.",
+      "preconditions": [
+        "Temp workbook with R01-R12 plus a row with blank Rule ID and non-blank other cells",
+        "Empty pages directory"
+      ],
+      "test_data": {
+        "blank_row_cell_text": "SENTINEL-CELL-TEXT"
+      },
+      "steps": [
+        "Run the generator",
+        "Capture exit code and log",
+        "List pages directory"
+      ],
+      "expected_results": [
+        "Exit code is 1",
+        "Log contains the offending row number",
+        "Log does not contain SENTINEL-CELL-TEXT",
+        "No page files exist"
+      ],
+      "tags": [
+        "negative",
+        "fail-closed"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-10",
+      "title": "No workbook flag reads the default workbook under data/",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-8",
+      "given": "no workbook path supplied",
+      "when": "generation runs",
+      "then": "data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx is read",
+      "objective": "Verify the default path against the real workbook.",
+      "preconditions": [
+        "Real workbook present at default path",
+        "Output directory redirected to a temp directory"
+      ],
+      "test_data": {
+        "default_path": "data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx"
+      },
+      "steps": [
+        "Run the generator with no workbook flag",
+        "Read the report"
+      ],
+      "expected_results": [
+        "Exit code is 0",
+        "Report workbook path is the default path",
+        "12 pages exist"
+      ],
+      "tags": [
+        "cli",
+        "default-path"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_cli.py"
+    },
+    {
+      "id": "CDM-03-TC-11",
+      "title": "Workbook flag path overrides the default",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-8",
+      "given": "a fixture workbook outside data/",
+      "when": "generation runs with the workbook flag",
+      "then": "the flag path is read",
+      "objective": "Verify flag precedence.",
+      "preconditions": [
+        "Fixture workbook at a temp path whose rule text differs from the real workbook"
+      ],
+      "test_data": {
+        "flag": "<temp>/fixture.xlsx"
+      },
+      "steps": [
+        "Run the generator with the workbook flag",
+        "Read a page and the report"
+      ],
+      "expected_results": [
+        "Report workbook path equals the flag path",
+        "Page text matches the fixture, not the default workbook"
+      ],
+      "tags": [
+        "cli"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_cli.py"
+    },
+    {
+      "id": "CDM-03-TC-12",
+      "title": "applies_to is an empty list on every page",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-03-AC-9",
+      "given": "generated pages",
+      "when": "applies_to is read",
+      "then": "it is []",
+      "objective": "Verify no table/column mapping is invented.",
+      "preconditions": [
+        "Fixture workbook with 12 in-scope rows"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run the generator",
+        "Read applies_to from each page"
+      ],
+      "expected_results": [
+        "applies_to equals [] (a list, not null) on all 12 pages"
+      ],
+      "tags": [
+        "happy-path"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-13",
+      "title": "Report lists written, skipped and total",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-10",
+      "given": "a run completes with one skipped page",
+      "when": "it finishes",
+      "then": "the printed report lists pages written, pages skipped and total",
+      "objective": "Verify the report content on stdout.",
+      "preconditions": [
+        "First run done; R05 changed to status certified"
+      ],
+      "test_data": {
+        "skipped_page": "R05"
+      },
+      "steps": [
+        "Rerun the generator and capture stdout"
+      ],
+      "expected_results": [
+        "Report shows a written count, skipped count 1 with R05 and its reason, and total 12"
+      ],
+      "tags": [
+        "report"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_cli.py"
+    },
+    {
+      "id": "CDM-03-TC-14",
+      "title": "Malformed Rule ID fails closed",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-1",
+      "given": "a sheet with a non-blank Rule ID not matching R\\d{2}",
+      "when": "generation runs",
+      "then": "exit 1, no page written, log names row number not value",
+      "objective": "Verify strict ID pattern validation.",
+      "preconditions": [
+        "Workbook with R01-R12 plus a row with Rule ID 'RX1'",
+        "Empty pages directory"
+      ],
+      "test_data": {
+        "bad_ids": [
+          "RX1",
+          "R1",
+          "r05",
+          "R100"
+        ]
+      },
+      "steps": [
+        "For each bad id, build a workbook and run the generator",
+        "Capture exit code, log, directory listing"
+      ],
+      "expected_results": [
+        "Exit code is 1 each time",
+        "Log names row number and omits the id value",
+        "No page written"
+      ],
+      "tags": [
+        "negative",
+        "boundary",
+        "id-pattern"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-15",
+      "title": "Duplicate in-scope Rule ID fails closed",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-1",
+      "given": "a sheet with R07 appearing twice",
+      "when": "generation runs",
+      "then": "exit 1 and no page written",
+      "objective": "Verify duplicates are rejected rather than last-wins.",
+      "preconditions": [
+        "Workbook with R01-R12 plus a second R07 row with different text"
+      ],
+      "test_data": {
+        "duplicate": "R07"
+      },
+      "steps": [
+        "Run the generator",
+        "Capture exit code and directory listing"
+      ],
+      "expected_results": [
+        "Exit code is 1",
+        "Log has a duplicate-id reason",
+        "No page written"
+      ],
+      "tags": [
+        "negative",
+        "duplicate"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-16",
+      "title": "Blank Area, rule or Rationale cell on in-scope row fails closed",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-1",
+      "given": "an in-scope row with a blank required cell",
+      "when": "generation runs",
+      "then": "exit 1 and no page written",
+      "objective": "Verify per-cell blank checks, and that a blank cell on an out-of-scope row (R20) does not fail.",
+      "preconditions": [
+        "Workbook R01-R40 with R04 Rationale blank (case A) or R20 Rationale blank (case B)"
+      ],
+      "test_data": {
+        "case_A": "R04 blank Rationale",
+        "case_B": "R20 blank Rationale"
+      },
+      "steps": [
+        "Run case A and capture exit code and listing",
+        "Run case B and capture exit code and listing"
+      ],
+      "expected_results": [
+        "Case A exits 1 with 0 pages",
+        "Case B exits 0 with 12 pages"
+      ],
+      "tags": [
+        "negative",
+        "boundary"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-17",
+      "title": "Serialization is UTF-8, LF, sorted keys, no strip, trailing newline",
+      "type": "integration",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-2",
+      "given": "a row whose cells contain padding, non-ASCII text and a numeric cell",
+      "when": "the page is written",
+      "then": "bytes match json.dumps(sort_keys=True, indent=2, ensure_ascii=False) plus one newline, with no CRLF",
+      "objective": "Verify byte-exact serialization (basis of Windows/Linux identity).",
+      "preconditions": [
+        "R02 Area '  Padded Area  ', rationale 'Café – synthetic', rule cell numeric 42"
+      ],
+      "test_data": {
+        "area": "  Padded Area  ",
+        "rationale": "Café – synthetic",
+        "rule": 42
+      },
+      "steps": [
+        "Run the generator",
+        "Read R02.json as bytes"
+      ],
+      "expected_results": [
+        "Bytes equal the expected json.dumps output + '\\n' encoded UTF-8",
+        "No b'\\r' present",
+        "area retains padding; rule is the string '42'",
+        "Non-ASCII chars are not \\u-escaped"
+      ],
+      "tags": [
+        "serialization",
+        "compatibility"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-18",
+      "title": "Domain is read at runtime; load failure fails closed",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-3",
+      "given": "a definition file with a different name, or an unreadable one",
+      "when": "generation runs",
+      "then": "pages carry the file's name; a failing load exits 1 with 0 pages",
+      "objective": "Verify domain is not hard-coded.",
+      "preconditions": [
+        "Definition path redirected to a temp copy of domains/commercial.json"
+      ],
+      "test_data": {
+        "alt_name": "DomainXTest",
+        "broken_definition": "{ not json"
+      },
+      "steps": [
+        "Set temp definition name to DomainXTest and run; read a page",
+        "Replace the definition with invalid JSON and run into an empty directory"
+      ],
+      "expected_results": [
+        "Page domain is 'DomainXTest'",
+        "Second run exits 1 with 0 pages written"
+      ],
+      "tags": [
+        "domain",
+        "no-hardcode"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-19",
+      "title": "Draft page with certification value is skipped as certification-present",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-4",
+      "given": "an existing draft page with certification.reviewer set",
+      "when": "generation reruns",
+      "then": "the file is untouched and reported skipped with reason certification-present",
+      "objective": "Verify the draft-with-certification row of the FR-4 table.",
+      "preconditions": [
+        "First run done",
+        "R09.json edited: status draft, certification.reviewer 'reviewer-synthetic'"
+      ],
+      "test_data": {
+        "page": "R09"
+      },
+      "steps": [
+        "Record bytes and mtime of R09.json",
+        "Rerun the generator",
+        "Compare and read the report"
+      ],
+      "expected_results": [
+        "R09.json bytes and mtime unchanged",
+        "Report: R09 skipped, reason 'certification-present'"
+      ],
+      "tags": [
+        "skip",
+        "fr-4-table"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-20",
+      "title": "Unchanged draft page is not touched; changed draft is rewritten; absent is written",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-4",
+      "given": "absent, unchanged-draft and stale-draft pages",
+      "when": "generation runs",
+      "then": "absent is written, unchanged keeps its mtime, stale is rewritten",
+      "objective": "Verify the absent and clean-draft rows of the FR-4 table.",
+      "preconditions": [
+        "First run done; R03.json deleted; R06 workbook text changed"
+      ],
+      "test_data": {
+        "deleted": "R03",
+        "changed": "R06"
+      },
+      "steps": [
+        "Record mtimes of all pages",
+        "Rerun the generator",
+        "Compare mtimes and contents; read report"
+      ],
+      "expected_results": [
+        "R03 recreated (written)",
+        "R06 rewritten with new text (written)",
+        "Other 10 pages have unchanged mtime (reported unchanged)"
+      ],
+      "tags": [
+        "fr-4-table",
+        "idempotent"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-21",
+      "title": "Corrupt or malformed existing page fails closed",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-4",
+      "given": "an existing page that is invalid JSON, not an object, or lacks status/certification",
+      "when": "generation runs",
+      "then": "exit 1 and no file is written or changed",
+      "objective": "Verify the unreadable-page row of the FR-4 table.",
+      "preconditions": [
+        "Pages directory holding 12 valid pages, then R02.json replaced per case"
+      ],
+      "test_data": {
+        "cases": [
+          "{ not json",
+          "[1,2]",
+          "{\"page_id\": \"R02\"}"
+        ]
+      },
+      "steps": [
+        "For each case, write the bad R02.json and snapshot all file bytes",
+        "Run the generator",
+        "Compare directory bytes"
+      ],
+      "expected_results": [
+        "Exit code is 1 in each case",
+        "Every file in the directory is byte-identical to the snapshot"
+      ],
+      "tags": [
+        "negative",
+        "fail-closed",
+        "fr-4-table"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages.py"
+    },
+    {
+      "id": "CDM-03-TC-22",
+      "title": "Write failure exits 3 and lists pages already written",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-03-FR-5",
+      "given": "an I/O error part-way through writing",
+      "when": "generation runs",
+      "then": "exit 3, writes stop, and already-written pages are listed; no temp files remain",
+      "objective": "Verify atomic per-page write and the exit-3 contract.",
+      "preconditions": [
+        "Empty pages directory",
+        "os.replace patched to raise OSError on the 5th call (in-process fault injection at the filesystem edge)"
+      ],
+      "test_data": {
+        "fail_on_call": 5
+      },
+      "steps": [
+        "Run main() with the fault injected",
+        "Capture exit code and log",
+        "List directory including temp files"
+      ],
+      "expected_results": [
+        "Exit code is 3",
+        "Log lists the 4 pages already written",
+        "No *.tmp leftovers; no partially written page file"
+      ],
+      "tags": [
+        "negative",
+        "atomic-write"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_cli.py"
+    },
+    {
+      "id": "CDM-03-TC-23",
+      "title": "Report carries path, sha256 prefix, counts and invariant",
+      "type": "integration",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-6",
+      "given": "a successful run",
+      "when": "the report is printed",
+      "then": "it shows workbook path, first 12 hex of sha256, written, unchanged, skipped with reasons, total, and written+unchanged+skipped=12",
+      "objective": "Verify all report items and the sum invariant.",
+      "preconditions": [
+        "Fixture workbook; one page pre-set to status certified, one deleted"
+      ],
+      "test_data": {},
+      "steps": [
+        "Run the generator and capture stdout",
+        "Compute hashlib.sha256 of the workbook"
+      ],
+      "expected_results": [
+        "Report contains the workbook path",
+        "Reported hash equals the first 12 hex chars of the computed sha256",
+        "Counts parse and written+unchanged+skipped == 12 and total == 12"
+      ],
+      "tags": [
+        "report"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_cli.py"
+    },
+    {
+      "id": "CDM-03-TC-24",
+      "title": "Missing workbook exits 1; context-layer-pages entry point is registered",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-7",
+      "given": "a workbook flag pointing at a nonexistent file",
+      "when": "the CLI runs",
+      "then": "exit 1 with 0 pages; pyproject [project.scripts] lists context-layer-pages",
+      "objective": "Verify CLI failure and entry-point registration.",
+      "preconditions": [
+        "pyproject.toml present",
+        "Empty pages directory"
+      ],
+      "test_data": {
+        "flag": "<temp>/does-not-exist.xlsx"
+      },
+      "steps": [
+        "Run the generator with the nonexistent path",
+        "Parse pyproject.toml with tomllib"
+      ],
+      "expected_results": [
+        "Exit code is 1 and no pages are written",
+        "[project.scripts] contains 'context-layer-pages' targeting the pages module main"
+      ],
+      "tags": [
+        "cli",
+        "negative"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_cli.py"
+    },
+    {
+      "id": "CDM-03-TC-25",
+      "title": "Failure run leaves an existing pages directory byte-identical",
+      "type": "integration",
+      "category": "regression",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-AC-7",
+      "given": "12 pages already exist and the workbook then becomes invalid",
+      "when": "generation runs",
+      "then": "exit 1 and every existing file is byte-identical with mtimes unchanged",
+      "objective": "Verify no partial change on any exit-1 path (reliability).",
+      "preconditions": [
+        "First run done",
+        "Workbook mutated to have a duplicate R07"
+      ],
+      "test_data": {},
+      "steps": [
+        "Snapshot bytes and mtimes",
+        "Run the generator",
+        "Compare directory state"
+      ],
+      "expected_results": [
+        "Exit code is 1",
+        "All 12 files unchanged in bytes and mtime",
+        "No new files in directory"
+      ],
+      "tags": [
+        "reliability",
+        "fail-closed"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_cli.py"
+    },
+    {
+      "id": "CDM-03-TC-26",
+      "title": "Non-zero exits log one reason line with no cell values",
+      "type": "integration",
+      "category": "negative",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-03-NFR-observability",
+      "given": "a failure of each kind (header, blank id, duplicate, bad definition)",
+      "when": "generation runs",
+      "then": "exactly one reason line is logged and no cell values appear",
+      "objective": "Verify observability on failure paths.",
+      "preconditions": [
+        "Workbooks with sentinel cell text 'SENTINEL-CELL-TEXT' in every cell of the failing rows"
+      ],
+      "test_data": {
+        "sentinel": "SENTINEL-CELL-TEXT"
+      },
+      "steps": [
+        "Run each failure fixture and capture stderr/log"
+      ],
+      "expected_results": [
+        "Each failing run logs one reason line",
+        "Sentinel text is absent from the log"
+      ],
+      "tags": [
+        "observability",
+        "logging"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_cli.py"
+    }
+  ]
+}

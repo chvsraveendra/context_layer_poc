@@ -180,6 +180,31 @@ Rerun after any `DROP` or `CREATE OR REPLACE` of a gold table: the recreated tab
 | 3 | A statement failed, a privilege is denied, a tag conflicts, a gold table is missing, or read-back failed or did not match |
 | 4 | Warehouse did not reach RUNNING within the start-up timeout, or could not be started |
 
+## Business pages
+
+```bash
+uv run context-layer-pages [--workbook <path/to.xlsx>]
+```
+
+Local only; no Databricks connection. Reads the `Integration Rules` sheet and writes one draft
+business page per rule R01-R12 to `business-pages/commercial/`. The `domain` value is read from
+`domains/commercial.json`.
+
+- `--workbook` defaults to `data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx`.
+- Validation runs in memory first; on any failure nothing is written.
+- Rerunning on an unchanged workbook writes byte-identical files.
+- A page is skipped, reported and never overwritten when any of its `certification` `reviewer`, `date`,
+  `decision` or `reason` is non-null (reason `certification-present`) or `status` is not `draft` (reason `status:<value>`).
+- An unreadable existing page (not valid JSON, not an object, or missing `status` or
+  `certification`) fails the run with exit 1.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Run completed; the report lists pages written, unchanged and skipped (12 in total) |
+| 1 | Configuration or validation error: missing workbook, bad headers or Rule IDs, duplicate ID, not exactly 12 in-scope rules, unreadable domain definition or existing page. Nothing was written. |
+| 2 | Usage error: unknown or malformed command-line flag (argparse). Nothing was written. |
+| 3 | A page write failed; the run stops and lists the pages already written |
+
 ## Layout
 
 | Path | Purpose |
@@ -190,6 +215,8 @@ Rerun after any `DROP` or `CREATE OR REPLACE` of a gold table: the recreated tab
 | `src/context_layer/commercial/ontology.py` | Loads and validates the ontology against the workbook |
 | `src/context_layer/commercial/qa.py` | QA checks Q01–Q08 as pure functions |
 | `src/context_layer/commercial/build.py` | Local batch build: validate, QA gate, write gold CSVs |
+| `src/context_layer/commercial/pages.py` | Generates the 12 draft business pages from Integration Rules |
+| `business-pages/commercial/` | Generated business pages (`context-layer-pages` output) |
 | `tests/commercial/` | Unit tests |
 | `docs/specs/` | Team specs (Databricks and Python) |
 | `docs/adr/` | Architecture decisions |
