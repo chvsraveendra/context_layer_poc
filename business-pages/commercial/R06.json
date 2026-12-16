@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Formulary",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R06",
+  "rationale": "Coverage does not mean regulatory approval",
+  "rule": "Coverage status and tier are plan/formulary/product/period specific",
+  "rule_id": "R06",
+  "schema_version": 1,
+  "status": "draft"
+}

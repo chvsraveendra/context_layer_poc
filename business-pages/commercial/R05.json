@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Rebate",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R05",
+  "rationale": "Real contracts have exclusions, true-ups, guarantees",
+  "rule": "Rebate amount = eligible units x illustrative rebate/unit in synthetic ESI sample",
+  "rule_id": "R05",
+  "schema_version": 1,
+  "status": "draft"
+}

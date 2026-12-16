@@ -1,0 +1,335 @@
+{
+  "story": "validated",
+  "story_priority": "P1",
+  "research": "complete",
+  "research_verdict": "GO-WITH-CONDITIONS",
+  "prd": "complete",
+  "design": "n/a",
+  "gate": "APPROVE",
+  "plan": "complete",
+  "impl": null,
+  "validation": "passed",
+  "validation_summary": "2026-12-16 P=31/32 in 1 round(s)",
+  "validation_report": "docs/features/CDM-03/VALIDATION-20261216-1458.md",
+  "review": "PASS",
+  "review_report": "docs/features/CDM-03/REVIEW.md",
+  "security": null,
+  "rtm_source_sha": "2840f7205127",
+  "phase": "review",
+  "pending_carry_forward": [
+    {
+      "item_id": "CDM-03-TC-32",
+      "kind": "test_case",
+      "reason": "Manual TC - eyeball one generated page against the real sheet row; no recorded result",
+      "owner": "feature owner (CDM-03)",
+      "added_at": "2026-12-16T14:58:06+05:30",
+      "added_by": "validate-feature/05-report (manual TC pending)",
+      "resolved_at": null,
+      "evidence": null
+    },
+    {
+      "item_id": "CDM-03-RV-1",
+      "kind": "review_warning",
+      "reason": "context-layer-pages has no row in docs/specs/python/api-surface.md (MEDIUM F-1)",
+      "owner": "feature owner (CDM-03)",
+      "added_by": "code-review-agent (GATE)",
+      "resolved_at": null,
+      "evidence": null
+    },
+    {
+      "item_id": "CDM-03-RV-2",
+      "kind": "review_warning",
+      "reason": ".claude/settings.json has an unrelated enabledPlugins edit; keep it out of the CDM-03 commit (MEDIUM F-2)",
+      "owner": "feature owner (CDM-03)",
+      "added_by": "code-review-agent (GATE)",
+      "resolved_at": null,
+      "evidence": null
+    }
+  ],
+  "last_updated": "2026-12-16T11:03:00Z",
+  "story_independent_test": true,
+  "needs_clarification_count": 0,
+  "design_artifact": null,
+  "design_provider": "none",
+  "activity_log": [
+    {
+      "command": "plan-requirements",
+      "description": "PRD drafted (Phase 1); design n/a",
+      "timestamp": "2026-12-16T15:00:00Z",
+      "result": "PASS",
+      "agent": "product-spec-agent",
+      "phase_transition": "plan-requirements"
+    },
+    {
+      "command": "plan-implementation",
+      "description": "PLAN.md, DECISIONS.md, DATA-DESIGN.md, tasks.json written; 10 tasks; plan-validation PASS round 1",
+      "timestamp": "2026-12-16T16:00:00Z",
+      "result": "PASS",
+      "agent": "impl-planning-agent",
+      "phase_transition": "plan-implementation"
+    }
+  ],
+  "plan_validation": "PASS",
+  "plan_validation_rounds": 1,
+  "tasks": {
+    "file": "docs/features/CDM-03/tasks.json"
+  },
+  "decisions": {
+    "file": "docs/features/CDM-03/DECISIONS.md"
+  },
+  "data_design": {
+    "file": "docs/features/CDM-03/DATA-DESIGN.md"
+  },
+  "impl_evidence": {
+    "session_ended_at": "2026-12-16T09:25:05.361475+00:00",
+    "rounds": 1,
+    "checks": {
+      "typecheck": {
+        "status": "PASS",
+        "source": "project-commands.yaml typecheck:",
+        "command": "uv run mypy",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-03/evidence/typecheck.log",
+        "flag_id": null,
+        "ran_at": "2026-12-16T09:25:05.361475+00:00"
+      },
+      "unit_tests": {
+        "status": "PASS",
+        "source": "project-commands.yaml test_unit:",
+        "command": "uv run pytest tests/commercial",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-03/evidence/unit-tests.log",
+        "flag_id": null,
+        "ran_at": "2026-12-16T09:25:05.361475+00:00"
+      },
+      "lint": {
+        "status": "PASS",
+        "source": "project-commands.yaml lint:",
+        "command": "uv run ruff check . && uv run ruff format --check .",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-03/evidence/lint.log",
+        "flag_id": null,
+        "ran_at": "2026-12-16T09:25:05.361475+00:00"
+      },
+      "runtime": {
+        "status": "PASS",
+        "source": "stack-smoke.md Run: (python batch CLI, no port) + project-commands.yaml preflight:",
+        "command": null,
+        "exit_code": null,
+        "evidence_path": null,
+        "flag_id": null,
+        "ran_at": "2026-12-16T09:25:05.361475+00:00",
+        "stacks": [
+          {
+            "stack": "python",
+            "status": "PASS",
+            "command": "preflight imports (6) + seed --help + context-layer-pages --help + pages.main(out_dir=<tmp>)",
+            "exit_code": 0,
+            "evidence_path": "docs/features/CDM-03/evidence/runtime-python.log",
+            "boot_log_scan": "clean"
+          }
+        ]
+      },
+      "compile": {
+        "status": "PASS",
+        "source": "project-commands.yaml build:",
+        "command": "uv build",
+        "exit_code": 0,
+        "evidence_path": "docs/features/CDM-03/evidence/compile.log",
+        "flag_id": null,
+        "ran_at": "2026-12-16T09:25:05.361475+00:00"
+      },
+      "design_check": {
+        "status": "N/A",
+        "source": "project-commands.yaml design_check:",
+        "command": null,
+        "exit_code": null,
+        "evidence_path": null,
+        "flag_id": "AF-12",
+        "ran_at": null
+      }
+    }
+  },
+  "agent_flags": [
+    {
+      "flag_id": "AF-01",
+      "kind": "observation",
+      "summary": "Row numbers in errors count non-blank rows only, so they can differ from the Excel row.",
+      "source": "src/context_layer/commercial/pages.py select_rows",
+      "task_id": "T-01",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Cite Rule ID in row errors instead of row numbers.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-02",
+      "kind": "observation",
+      "summary": "Every row's ID is validated, including out-of-scope R13-R40.",
+      "source": "src/context_layer/commercial/pages.py select_rows",
+      "task_id": "T-01",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Keep FR-1 behaviour; add a test that a malformed out-of-scope ID fails the run and names the row.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-03",
+      "kind": "observation",
+      "summary": "Header check uses the union of row keys; an empty sheet reports all four headers missing.",
+      "source": "src/context_layer/commercial/pages.py select_rows",
+      "task_id": "T-01",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Raise a distinct ConfigError for an empty sheet; add a test.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-04",
+      "kind": "risky-pattern",
+      "summary": "The status:<value> skip reason echoes the status string from an existing page file.",
+      "source": "src/context_layer/commercial/pages.py decide",
+      "task_id": "T-02",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Truncate the echoed status to 40 chars and replace control characters in decide(); add a unit test.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-05",
+      "kind": "decision-to-confirm",
+      "summary": "Any non-null certification value, including extra keys, marks a page certification-present.",
+      "source": "src/context_layer/commercial/pages.py decide",
+      "task_id": "T-02",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Check only the four named certification keys; add a test that an extra key is ignored.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-06",
+      "kind": "risky-pattern",
+      "summary": "An unknown CLI flag makes argparse exit 2, outside the documented 0/1/3 contract.",
+      "source": "src/context_layer/commercial/pages.py main",
+      "task_id": "T-03",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Document exit 2 (argparse usage error) in the README exit-code table and the module docstring.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-07",
+      "kind": "risky-pattern",
+      "summary": "The workbook read catches Exception and logs only the class name.",
+      "source": "src/context_layer/commercial/pages.py main",
+      "task_id": "T-03",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Narrow the except to the exceptions workbook.read_all raises; keep class-name-only logging; add a test with a non-workbook file.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-08",
+      "kind": "decision-to-confirm",
+      "summary": "The business-page contract section was rewritten to match the shipped schema.",
+      "source": "docs/requirements/data.md business-page",
+      "task_id": "T-07",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Keep the rewrite; align line 78 (skip rules) with the AF-05 fix.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-09",
+      "kind": "risky-pattern",
+      "summary": "mypy attr-defined error on pages.os.",
+      "source": "tests/commercial/test_pages_cli.py:167",
+      "task_id": "T-05",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Already fixed in T-05 (string patch target); confirm mypy is clean on test_pages_cli.py.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-10",
+      "kind": "risky-pattern",
+      "summary": "TC-10 changes the working directory with os.chdir.",
+      "source": "tests/commercial/test_pages_cli.py test_tc10_default_workbook_path_is_read",
+      "task_id": "T-05",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Patch pages.DEFAULT_WORKBOOK to the absolute repo path instead of os.chdir.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-11",
+      "kind": "observation",
+      "summary": "Fixture-workbook tests inject sheets and do not parse xlsx; only TC-10 does.",
+      "source": "tests/commercial/test_pages_cli.py CliCase.setUp",
+      "task_id": "T-05",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Add one test that writes a small real xlsx via openpyxl and runs main() through the real reader.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    },
+    {
+      "flag_id": "AF-12",
+      "kind": "evidence-na",
+      "summary": "Design dimension N/A: no design_check key and design == n/a.",
+      "source": "docs/config/project-commands.yaml",
+      "task_id": "n/a",
+      "raised_at": "2026-12-16T11:03:00Z",
+      "raised_by": "implementation-agent",
+      "status": "accept",
+      "decision": "Confirmed N/A: backend data pipeline, no frontend stack.",
+      "rationale": null,
+      "decided_by": "Raveendra.Kumar@apexon.com",
+      "decided_at": "2026-12-16T11:03:00Z",
+      "carry_forward_ref": null
+    }
+  ]
+}

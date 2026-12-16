@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Provenance",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R08",
+  "rationale": "Do not present synthetic data as actual vendor data",
+  "rule": "Retain source family, feed type, extract date, grain, and vendor methodology",
+  "rule_id": "R08",
+  "schema_version": 1,
+  "status": "draft"
+}

@@ -1,0 +1,65 @@
+{
+  "story_id": "CDM-03",
+  "layer": "performance",
+  "test_cases": [
+    {
+      "id": "CDM-03-TC-31",
+      "title": "Full run on the real 17-sheet workbook completes in under 10 s",
+      "type": "performance",
+      "category": "boundary",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-03-NFR-performance",
+      "given": "the real workbook on the local dev machine",
+      "when": "one full generation runs",
+      "then": "wall time is below 10 s",
+      "objective": "Verify the 10 s budget (read, validate, write 12 pages).",
+      "preconditions": [
+        "Real workbook at data/Pharma_Commercial_Synthetic_Vendor_Data_Option_C.xlsx",
+        "Output directed to an empty temp directory"
+      ],
+      "test_data": {
+        "budget_seconds": 10
+      },
+      "steps": [
+        "Record time.perf_counter()",
+        "Run the generator via main()",
+        "Record elapsed wall time"
+      ],
+      "expected_results": [
+        "Exit code 0 and 12 pages written",
+        "Elapsed wall time < 10 s",
+        "If over budget, record the value so the single-sheet read fallback can be planned"
+      ],
+      "tags": [
+        "performance",
+        "budget"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3,
+        "budget": {
+          "target": "full run on real workbook < 10 s",
+          "measured": "0.06 s",
+          "budget_pass": true
+        }
+      },
+      "flow_path": "tests/commercial/test_pages_perf.py"
+    }
+  ]
+}

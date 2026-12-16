@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Identity",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R02",
+  "rationale": "Synthetic IDs are shared for demo only",
+  "rule": "Use explicit source-to-master crosswalks for Product_ID, NDC, Plan_ID and HCP identifiers",
+  "rule_id": "R02",
+  "schema_version": 1,
+  "status": "draft"
+}

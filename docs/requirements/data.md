@@ -69,9 +69,13 @@ shape:
 ```yaml
 produced_by: CDM-03
 consumed_by: [CDM-04]
-shape:   # sketch; CDM-03 fills at plan time
+shape:
   identity: "one versioned page file per Integration Rules row, page_id = rule id (R01-R12); 12 pages, not grouped by area"
-  fields: "rule_id, area, rule, rationale, applies_to (tables/columns), domain, status, certification{reviewer, date, decision, reason}"
+  directory: "business-pages/commercial/<page_id>.json (ADR-0007)"
+  schema_version: 1
+  fields: "schema_version (int, 1), page_id (str), rule_id (str, equals page_id), area (str), rule (str), rationale (str), applies_to (list, [] at generation), domain (str, from the domain definition), status (str, draft at generation), certification (object: reviewer, date, decision, reason; all null at generation)"
+  serialization: "sorted keys, indent 2, non-ASCII kept, one trailing LF; written atomically (temp file then replace)"
+  skip_rules: "an existing page is never overwritten when certification-present (any of certification reviewer, date, decision or reason non-null) or status:<value> (status is not draft); both reported as skipped with that reason. An existing draft with empty certification is rewritten, or reported unchanged when bytes match"
   status: "draft | certified (certified -> draft on edit; rejection returns to draft with reason)"
   written_by: "CDM-03 writes status=draft only; only CDM-04 (human-invoked CLI) may set certified; no agent may"
   certification_record: "reviewer, date, decision written to the page file itself"

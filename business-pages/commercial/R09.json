@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Causality",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R09",
+  "rationale": "Causal inference requires suitable design",
+  "rule": "Promotion-Rx correlations do not establish promotional impact",
+  "rule_id": "R09",
+  "schema_version": 1,
+  "status": "draft"
+}

@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Privacy",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R07",
+  "rationale": "Contract, privacy and permitted-use restrictions apply",
+  "rule": "No real patient records or real NPI values included",
+  "rule_id": "R07",
+  "schema_version": 1,
+  "status": "draft"
+}

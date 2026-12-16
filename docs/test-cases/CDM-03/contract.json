@@ -1,0 +1,123 @@
+{
+  "story_id": "CDM-03",
+  "layer": "contract",
+  "test_cases": [
+    {
+      "id": "CDM-03-TC-27",
+      "title": "Page JSON has exactly the 10 frozen keys with correct types",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Must",
+      "requirement_id": "CDM-03-FR-2",
+      "given": "generated pages",
+      "when": "key set and value types are checked",
+      "then": "keys are exactly schema_version, page_id, rule_id, area, rule, rationale, applies_to, domain, status, certification with the specified types",
+      "objective": "Freeze the business-page shape that CDM-04 consumes (tests/commercial/test_pages_contract.py).",
+      "preconditions": [
+        "12 pages generated from the fixture workbook"
+      ],
+      "test_data": {
+        "expected_keys": [
+          "schema_version",
+          "page_id",
+          "rule_id",
+          "area",
+          "rule",
+          "rationale",
+          "applies_to",
+          "domain",
+          "status",
+          "certification"
+        ]
+      },
+      "steps": [
+        "Load each page",
+        "Compare key set to the expected set",
+        "Check types of each value"
+      ],
+      "expected_results": [
+        "Key set equals the 10 expected keys, no extras",
+        "schema_version is int 1; rule_id == page_id",
+        "applies_to is []; status is 'draft'",
+        "certification keys are reviewer, date, decision, reason, all null"
+      ],
+      "tags": [
+        "schema",
+        "freeze"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_contract.py"
+    },
+    {
+      "id": "CDM-03-TC-28",
+      "title": "data.md#business-page documents the frozen schema and skip rules",
+      "type": "contract",
+      "category": "positive",
+      "automatable": true,
+      "priority": "Should",
+      "requirement_id": "CDM-03-FR-8",
+      "given": "docs/requirements/data.md",
+      "when": "the business-page section is parsed",
+      "then": "its shape carries the FR-2 keys, output directory, file naming and FR-4 skip rules, and no longer says sketch",
+      "objective": "Verify the contract doc matches the code schema.",
+      "preconditions": [
+        "docs/requirements/data.md present"
+      ],
+      "test_data": {},
+      "steps": [
+        "Extract the business-page section",
+        "Assert each of the 10 keys, the skip reasons and the output path appear",
+        "Assert the word 'sketch' is absent from the section"
+      ],
+      "expected_results": [
+        "All 10 keys are documented",
+        "certification-present and status:<value> skip rules are documented",
+        "Output directory and file naming are stated",
+        "No 'sketch' note remains"
+      ],
+      "tags": [
+        "docs",
+        "contract"
+      ],
+      "last_run": {
+        "started_at": "2026-12-16T11:25:44Z",
+        "duration_ms": 0,
+        "status": "PASS",
+        "verdict": "PASS",
+        "attempts": [
+          {
+            "n": 1,
+            "status": "PASS",
+            "duration_ms": 0,
+            "reason": null
+          }
+        ],
+        "failure_reason": null,
+        "artefact": null,
+        "runner": "pytest",
+        "rerun_count": 0,
+        "gate_round": 3
+      },
+      "flow_path": "tests/commercial/test_pages_contract.py"
+    }
+  ]
+}

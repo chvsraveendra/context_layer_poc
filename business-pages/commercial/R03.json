@@ -1,0 +1,17 @@
+{
+  "applies_to": [],
+  "area": "Time",
+  "certification": {
+    "date": null,
+    "decision": null,
+    "reason": null,
+    "reviewer": null
+  },
+  "domain": "Commercial",
+  "page_id": "R03",
+  "rationale": "Source reporting schedules differ",
+  "rule": "Align reporting month, lag, period definition and effective date before comparison",
+  "rule_id": "R03",
+  "schema_version": 1,
+  "status": "draft"
+}

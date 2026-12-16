@@ -1,0 +1,37 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Projects\context_layer_poc
+configfile: pyproject.toml
+collected 400 items
+
+tests\commercial\test_build.py ...                                       [  0%]
+tests\commercial\test_comments.py .....................                  [  6%]
+tests\commercial\test_comments_apply.py ....................             [ 11%]
+tests\commercial\test_comments_contract.py ........                      [ 13%]
+tests\commercial\test_comments_perf.py .....                             [ 14%]
+tests\commercial\test_comments_plan.py ....................              [ 19%]
+tests\commercial\test_comments_security.py .....                         [ 20%]
+tests\commercial\test_deploy.py ........................................ [ 30%]
+...........                                                              [ 33%]
+tests\commercial\test_domain.py .......................                  [ 39%]
+tests\commercial\test_domain_contract.py ....s.s.......                  [ 42%]
+tests\commercial\test_domain_perf.py ......                              [ 44%]
+tests\commercial\test_domain_plan.py ........................            [ 50%]
+tests\commercial\test_domain_preflight.py ..................             [ 54%]
+tests\commercial\test_domain_security.py ...........                     [ 57%]
+tests\commercial\test_gold_schema_contract.py ....                       [ 58%]
+tests\commercial\test_gold_types.py ...                                  [ 59%]
+tests\commercial\test_load.py .......................................... [ 69%]
+..........                                                               [ 72%]
+tests\commercial\test_load_contract.py ....................              [ 77%]
+tests\commercial\test_load_offline.py .................                  [ 81%]
+tests\commercial\test_load_security.py ..........                        [ 83%]
+tests\commercial\test_ontology.py .....                                  [ 85%]
+tests\commercial\test_pages.py ...........................               [ 91%]
+tests\commercial\test_pages_cli.py ............                          [ 94%]
+tests\commercial\test_pages_contract.py ..                               [ 95%]
+tests\commercial\test_pages_perf.py .                                    [ 95%]
+tests\commercial\test_pages_security.py .........                        [ 97%]
+tests\commercial\test_qa.py .........                                    [100%]
+
+======================= 398 passed, 2 skipped in 9.61s ========================
