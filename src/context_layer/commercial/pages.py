@@ -18,6 +18,7 @@ and the Rule ID (or the row number when the ID itself is blank or malformed), ne
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import logging
@@ -249,7 +250,9 @@ def write_pages(plan: Sequence[tuple[str, str, Action]], out_dir: Path) -> list[
             tmp.write_bytes(rendered.encode("utf-8"))
             os.replace(tmp, out_dir / f"{page_id}.json")
         except OSError:
-            tmp.unlink(missing_ok=True)
+            # Best-effort cleanup: a failed unlink must not replace the write error (exit 3).
+            with contextlib.suppress(OSError):
+                tmp.unlink(missing_ok=True)
             raise WriteFailure(page_id, written) from None
         written.append(page_id)
     return written
